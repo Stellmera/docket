@@ -1,0 +1,22 @@
+# macOS
+
+.DS_Store
+
+# SwiftPM / 构建产物
+.build/
+build/
+*.xcuserstate
+
+# 本地数据库、日志与执行证据（不进仓库）
+runs/
+*.db
+*.db-wal
+*.db-shm
+*.log
+
+# 品牌规范预览生成物（可由 scripts/render-brand.py 重跑生成）
+dist/
+
+# 临时文件
+*.tmp
+tmp/

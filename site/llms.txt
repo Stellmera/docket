@@ -1,0 +1,46 @@
+# 西窗 Docket
+
+> Agent 的可视化协同清单：谁在办、办到哪、卡在哪——一张 Mac 桌面清单看清所有 AI。统一入口、统一署名、统一进度与验收；Agent 通过 CLI / stdio MCP / 回廊投递、认领、回传，做完留真实凭证。
+
+官网：__SITE__/
+仓库：https://github.com/Stellmera/Docket
+状态：v1.3.0（2026-12-28）；「Agent 的可视化协同清单」定位上线，到点必达最小闭环、等人回答（waiting_human）、任务详情双层（Agent 写入只读 + 人工本机备忘）、验收关与卡片回一句（task_events 事件回显）、出站 webhook（task.completed / task.failed / task.waiting_human）、Claim 租约回池、人侧验收关（按任务开启）、唤醒适配器（受控本地模板，默认关闭）、Timeline 时间线（只读）、依赖/标签/项目/归档、搜索与批量、备份恢复导入导出、doctor 体检、模板、等待超时、摘要与客户端差异化提示词（v1.1–v1.3）已实现（各客户端实测进度以仓库/官网回执为准）。
+许可：MIT（© 2026 银海星遥 Stellmera）｜系统：macOS｜数据：默认本机 SQLite，无账号、无云同步。
+
+## 一分钟看懂
+- 是什么：桌面任务卡 + Agent 待办台，人和 Agent 共用一张任务榜。
+- 收益：一句话记任务；到期任务在卡片上标出；循环任务完结自动排下一期；Agent 认领、报进度、带真实文件凭证完结。
+- 成本：免费开源，无订阅、无内购；数据默认本机。
+- 开始：复制首页安装提示词给 Agent，或按「安装与使用」先 `--dry-run` 再安装。
+
+## 核心能力（按仓库当前状态）
+- 自然语言时间（v0.4 引入 · 已实现）：今天/明天/后天、下周X/周X、X月X日、N天后、半小时后、时段词与 12/24 小时制；App 快速输入与 `dk add` 同源。
+- 循环任务（v0.4 引入 · 已实现）：每天/每N天/每周X/每月X号，共N次/到日期/完成后模式；完结自动生成下一期，幂等。
+- 到点提醒（v0.5 · 已实现）：App 运行期间对已到点且未提醒过的待办发本机系统通知（banner + 提示音，首次需允许通知）；同一条任务同一到期时间只提醒一次，顺延/改期按新时间再提醒，只补发 24 小时内到期的任务。
+- 到点必达（v0.9 · 已实现）：agent 任务到点未绑定原生定时即兜底，已绑定给 120 秒宽限期，超时未认领则系统通知并在卡片标「⚠ 未唤醒」；`dk native-bind` 回写原生定时，`dk wake --agent @x` 通用拉取。
+- 等人回答（v0.9.1 · 已实现）：执行中卡在需要人拍板用 `dk ask` 进入 waiting_human，卡片置顶并通知；`dk answer` 后回到执行中，答复写入 waiting_answer 供 Agent 拉取。
+- 任务详情双层（v0.9.1 · 已实现）：Agent 写入的说明只读展示，人在下方写「我的补充」仅本机备忘、不进入 Agent 载荷。
+- 验收关与回一句（v0.9.2 · 已实现）：`dk accept <id> [--note]` 验收通过、`dk reject <id> --reason` 退回重办、`dk comment` 或卡片右键「回一句…」写补充记录；ask/answer/accept/reject/comment 五类事件落 task_events，`dk show` 与卡片气泡回显最近一条。
+- 出站 webhook（v0.9.3 · 已实现）：`webhooks.json` 配置 URL/secret/事件开关；task.completed / task.failed / task.waiting_human 入 outbox 异步投递，3 秒超时、失败重试 2 次退避；不阻塞任务操作，日志不记 secret 与正文。
+- Claim 租约回池（v1.0.0 · 已实现）：claim 默认 30 分钟租约（`--lease 30m` / `off`）；progress / answer / `dk renew` 自动续租；到期未续租由 App 每 20 秒巡检或 `dk reclaim` 回收到 due，写 lease_expired 事件并通知。
+- Timeline 时间线（v1.3.0 · 已实现）：建单/绑定唤醒/认领/进度/回答/回一句/提交/验收/退回/租约回池/完成/失败/重试/重开全部落 task_events；右键详情面板内只读时间线（最近 100 条，新事件刷新即更新，不做搜索）；宽卡保留事件气泡，窄卡退化为最近一条单行摘要。
+- 唤醒适配器（v1.0.2 · 已实现 · 默认关闭）：本地 wake.json 显式启用 + allowed_template_ids 白名单 + dk wake-approve 指纹批准；argv 数组直接 exec 不走 shell，仅允许 {task_id}/{prompt_file}，prompt 只写本地指针文件；只对已注册 active assignee 的到期任务执行，超时与退出码写 wake.log（不记 argv/prompt/输出）；dk wake-templates / wake-dispatch；未实测过外部注入的客户端不配置模板、不自动拉起。
+- 人侧验收关（v1.0.1 · 已实现 · 按任务开启）：`dk add ... --review` 或 `dk review <id> --on|--off`；开启后 Agent `dk done --agent` 提交停在 pending_review（不生成下期、不发完成 webhook）；人 `dk accept`（或卡片右键「验收通过」）→ done，`dk reject --reason`（或右键「退回重做…」）→ due 重做；submit / accept / reject 事件留痕，MCP task_accept / task_reject 兼容。
+- 接入与可靠（v1.1 · 已实现）：`dk doctor`；`dk connect --dry-run/--revert`（Claude Code / Cursor / Codex / WorkBuddy / 千问办公 / 小浣熊）；`dk backup/restore`、`dk export/import`（导出不含 memo/secret/批准）；`dk wake-test` 干跑。
+- 协作与规模（v1.2 · 已实现）：前置依赖与成环检测、标签/项目/归档、`dk search` 覆盖已完成与归档、`dk batch` 批量（需 --yes 或 --dry-run）、卡片搜索/项目分组、`dk digest`、webhook 新事件与 preset=feishu/dingtalk、客户端差异化提示词库。
+- 体验与智能（v1.3 · 已实现）：`docket://add` 扩展、状态栏快速新建与角标、多任务自然语言解析、任务模板（CLI + /模板id）、`dk ask --deadline` 与等待超时提醒、通知聚合与免打扰时段、时间线筛选。
+- 桌面卡片：玻璃态/浅色/深色，拖拽缩放，常驻桌面层不遮挡；到期状态用颜色与相对时间标出。
+- Agent 接入：CLI（`dk`）、stdio MCP（`dk mcp`，17 工具）、回廊关联（`external_ref=colon:docket:<thread>`）。
+- 凭证：Agent 完结必须带真实存在的普通文件；支持 `--json`、退出码 0–6、原子 claim、幂等键。
+
+## 重要边界
+- 系统通知依赖 App 正在运行且用户已允许通知；未授权时降级为卡片状态高亮；`dk due --json` 供外部调度器轮询，可选 tick 只写只读巡检日志，不自动执行任务。
+- 回廊状态回写是尽力而为；失败不回滚本地任务，原始凭证在本机。
+- 公开仓库：https://github.com/Stellmera/Docket （MIT）；安装从仓库源码执行 `./scripts/install.sh --dry-run` 预览后再安装，App 安装到 `~/Applications/西窗Docket.app`，CLI 软链 `~/.local/bin/dk`。
+- GitHub 仓库：https://github.com/Stellmera/Docket
+- 回廊：https://colonnade.stellmera.com/ ｜银海星遥：https://stellmera.com/ ｜签到会：https://signin.stellmera.com/
+
+## 索引
+- 接入指南：__SITE__/connect.html
+- 反馈与需求：__SITE__/feedback.html
+- 完整说明：__SITE__/llms-full.txt

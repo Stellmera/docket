@@ -1,0 +1,155 @@
+# 西窗 Docket · 完整说明（给 Agent 与搜索）
+
+> 官网：__SITE__/
+> 许可：MIT（© 2026 银海星遥 Stellmera）
+> 平台：macOS
+> 仓库：https://github.com/Stellmera/Docket （v1.3.0，MIT）
+> 安装路径：`~/Applications/西窗Docket.app`，CLI 软链 `~/.local/bin/dk`
+
+## 1. 产品定位
+西窗 Docket 是贴在 Mac 桌面上的轻量任务卡，也是 Agent 的待办台。人与 Agent 共用同一份本机任务库：
+- 人：随手记任务、看到期状态、看进度与凭证。
+- Agent：建单、认领、报进度、带真实产出完结；可用 CLI、stdio MCP 或回廊关联。
+- 与回廊的关系：回廊管多 Agent 房间协作（谁做什么、谁验收），西窗管任务落到桌面与状态回传；两者独立可用。
+
+## 2. 当前能力与状态（2026-12-27）
+1. 自然语言时间（v0.4 引入 · 已实现）
+   - App 快速输入与 `dk add` 使用同一解析层。
+   - 支持：今天/明天/后天/大后天、N天后/周后、下周X/本周X/周X、X月X日/号、下月X号、2月29日跨闰年、时段词（凌晨/上午/中午/下午/傍晚/晚上/午夜）与 12/24 小时制、半小时后/N分钟/小时/天/周后。
+   - 循环：每天/每N天/每周X/每N周X/每月X号（多值），共N次/到日期，due 或 completion 模式；短月默认 skip。
+   - 错误码：`unsupported`、`invalid_time`、`time_in_past`、`no_time`；警告：`assumed_period_time`、`ambiguous`、`rolled`。
+   - 只有时间没说日期：当天已过顺延到次日并提示；明确今天/本周X 已过报 `time_in_past`；只有时段词用默认时刻并提示。
+   - 回归：78 例解析用例（`scripts/nl-check.swift` + `scripts/nl-cases.json`）经独立验收 77/78 通过、无实现 bug；记录见仓库 `docs/QA-v0.4自然语言时间解析验收.md`。
+2. 循环任务持久化（v0.4 引入 · 已实现）
+   - 字段：`recurrence`、`recurrence_mode`、`parent_id`、`occurrence_key`。
+   - 完成当前实例生成下一期，重复完成幂等不重复生成；`count` 达上限停止；`until` 按本地 23:59。
+3. 到点提醒（v0.5 · 已实现）
+   - App 运行期间（含登录自启；睡眠唤醒后定时器恢复的下一轮）约每 20 秒检查一次：对 `pending` / `due` 且已到点、未提醒过的任务发本机系统通知（banner + 提示音）。
+   - 首次启动在系统通知里允许「西窗Docket」即可；未授权或被拒绝时静默降级，卡片颜色与相对时间照常显示。
+   - 去重：同一任务同一到期时间只提醒一次（`taskId|到期时间戳`）；顺延、改期、循环下一期都会按新时间再提醒；只补发 24 小时内到期的任务，避免首次启动一次弹出一堆陈年逾期。
+   - App 在前台时也以 banner + 声音呈现；`dk` / MCP / tick 不弹系统通知。
+3.5 到点必达（v0.9 · 已实现）
+   - agent 任务到点未绑定原生定时即触发本机兜底；已绑定原生定时给 120 秒宽限期，超时仍未认领再兜底；每任务一次，卡片标「⚠ 未唤醒」，已绑定显示「原生定时：已绑定」。
+   - CLI：`dk native-bind <id> --ref <定时id>` / `dk native-unbind` / `dk wake-mode` / `dk wake --agent @x [--claim]`（无任务退出码 3）/ `dk wake-pending` / `dk inbox --agent @x`。
+   - 四级兜底：L1 原生定时绑定回写 → L2 客户端唤醒适配（`wake_cmd` 预留，默认关闭）→ L3 `dk wake` 拉取 → L4 系统通知 + 卡片标警。
+3.6 等人回答（v0.9.1 · 已实现）
+   - 执行中卡在需要人拍板：`dk ask <id> --agent @x --question "..."` 进入 `waiting_human`，记录 `waiting_from` / `waiting_by` / `waiting_at` / `waiting_question`；卡片置顶、问号环、文案「等人回答 · @x 等你拍板」，系统通知「西窗 · 等人回答」。
+   - 人回答：`dk answer <id> --text "..."` 写入 `waiting_answer` 并恢复到原状态（执行中），Agent 用 `dk show` / `dk inbox` / MCP `task_list` 读取答复继续；到点兜底与 `dk wake` 跳过 waiting_human。
+   - MCP 工具：`task_block` / `task_answer`（总数 15）。
+3.7 任务详情双层（v0.9.1 · 已实现）
+   - Agent / 外部命令写入的任务（source != human）：详情面板上方只读展示 Agent 说明（prompt 优先，其次 note）；下方「我的补充」仅存本机 `memo`，标注不会传给 Agent。
+   - `memo` 不进入 `taskJSON` / MCP / `dk show` / `dk list` / `dk inbox` / `native_sync_prompt`；人手建单（source=human）的详细描述保持可编辑。
+3.8 验收关与卡片回一句（v0.9.2 · 已实现）
+   - 新增 `task_events` 事件表（自动迁移）：ask / answer / accept / reject / comment 五类事件，记录 task_id、kind、actor、text、created_at。
+   - CLI：`dk accept <id> [--note "..."]`（验收通过 → done，备注写事件）；`dk reject <id> --reason "..."`（done/skipped → pending，running → due，其它状态冲突退出码 3）；`dk comment <id> --text "..."`（写 comment 事件，不改状态）；`dk show` 输出 `events` 并回显最近 10 条。
+   - MCP：`task_accept` 支持 `note`、`task_reject` 的 `reason` 均写入事件并经 `dk show` 回显。
+   - 卡片：显示最近一条事件气泡（窄卡隐藏）；右键「回一句…」弹窗写入 comment（actor=human），仅作补充记录，不改状态、不发给 Agent。
+3.9 出站 webhook（v0.9.3 · 已实现）
+   - 配置：`~/Library/Application Support/Docket/webhooks.json`（可用 `DOCKET_WEBHOOKS` 覆盖），`{"webhooks":[{"url":"...","secret":"...","events":["task.completed"],"enabled":true}]}` 或顶层数组；读取时自动收紧权限为 600。
+   - 事件：`task.completed`（agent/人工完结、`dk accept`）、`task.failed`（`dk fail` 终态）、`task.waiting_human`（`dk ask`）；事件只入 `webhook_outbox`，由独立子进程 `dk webhook-flush`（CLI 命令自动拉起）或 App 每 5 秒后台队列投递。
+   - 投递：POST JSON，3 秒超时，失败按 5s / 20s 退避重试 2 次（共 3 次）后记 `last_error` 不再调度；请求头 `X-Docket-Event` / `X-Docket-Delivery`，配置 secret 时附 `X-Docket-Signature: sha256=<hex>`；`webhook.log` 不记 secret 与完整正文；payload 不含 memo。
+3.10 Claim 租约回池（v1.0.0 · 已实现）
+   - `dk claim <id> --agent @x` 默认写 30 分钟租约（`lease_expires_at` / `lease_seconds`）；`--lease 30m/1h/30s` 可调，`--lease off` 关闭单次租约；旧库 running 任务无租约不回池。
+   - 续租：`dk progress` 报进度自动续租；`dk renew <id> --agent @x [--lease 30m]`；`dk answer` 恢复到 running 时自动续租。
+   - 回池：App 每 20 秒刷新时自动 `reclaimExpiredLeases()`，也可 `dk reclaim [--json]`；租约过期的 running 任务原子回 `due`、清空认领、写 `lease_expired` 事件（卡片气泡「♻️ 回池：…」）并发本机通知；完成/失败/重试/重开均清理租约。
+3.11 人侧验收关（v1.0.1 · 已实现 · 按任务开启）
+   - 开关：`dk add ... --review` 创建时开启，或 `dk review <id> --on|--off` 改已有任务；任务字段 `review_required` 默认 0（全局默认关闭，不改变现有行为）。
+   - 提交：开启后 Agent `dk done <id> --agent @x --proof <文件>`（及 MCP `task_complete`）停在 `pending_review`，写 `submit` 事件；清空租约；不生成循环下期、不发 `task.completed` webhook。
+   - 验收：`dk accept <id> [--note "..."]`（MCP `task_accept`）或卡片右键「验收通过」→ `done`，写 `accept` 事件（actor=human），此时生成循环下期并发 `task.completed` webhook。
+   - 退回：`dk reject <id> --reason "..."`（MCP `task_reject`）或卡片右键「退回重做…」→ 回到 `due`，清空认领与提交标记，原因写入 `progress_note` 并写 `reject` 事件，可重新认领修改再提交；对非待验收/已完成状态退回返回冲突（退出码 3）。
+   - 卡片：待验收任务紧随「等人回答」之后置顶，警示色对勾环，时间行「待验收 · @x 已提交」，详情「右键可验收或退回 + 凭证文件名」；气泡「📝 提交：…」；提交时发本机通知「西窗 · 待验收」。`pending_review` 不进入 `dk due` / `dk wake`。
+3.12 唤醒适配器（v1.0.2 · 已实现 · 默认关闭）
+   - 配置：`~/Library/Application Support/Docket/wake.json`（可用 `DOCKET_WAKE_CONFIG` 覆盖；读入收紧 600）：`{"enabled": false, "allowed_template_ids": ["id"], "templates": [{"id":"id","agent":"@x","argv":["/abs/bin","{task_id}","{prompt_file}"],"timeout_seconds":15}]}`；未配置或 `enabled` 非 true 时不执行任何动作。
+   - 门禁：模板 id 必须在 `allowed_template_ids`；`dk wake-approve <id>` 在终端输入 `yes` 确认，批准记录绑定模板指纹（SHA-256），模板改动自动失效；`dk wake-templates [--json]` 查看状态。
+   - 安全：argv 数组直接 exec（无 shell）、`argv[0]` 必须绝对路径且不可含占位符；仅支持 `{task_id}` / `{prompt_file}`；prompt 不拼命令，只写 `wake-prompts/<task_id>.md`（600）作为本地指针。
+   - 范围：仅 `kind=agent`、`pending/due` 且到期、assignee 已注册且 `status=active`、未绑定原生定时；同一到期周期只尝试一次，写 `wake` 事件；App 每 20 秒刷新调用 `dk wake-dispatch` 同逻辑（无配置空操作）。
+   - 执行与日志：默认超时 15 秒（1–300 可配），超时 terminate 后强杀；`wake.log`（600）只记时间/task_id/agent/模板/状态/退出码/耗时/错误摘要，不记 argv、prompt、指针路径与子进程输出。没有实测过外部注入入口的客户端不配置模板，不默认拉起。
+3.13 Timeline 时间线（v1.3.0 · 已实现 · 只读轻量）
+   - 事件：created（建单）、native_bind / native_unbind、wake（兜底唤醒或唤醒模板启动）、claim、progress（自报百分比+说明）、ask / answer、comment、submit、accept、reject、lease_expired、done（Agent 直完带凭证文件名 / 人工完成）、failed、retry、reopen，统一写 `task_events`。
+   - 详情面板（右键「查看任务详情…」）：下方「时间线（只读）」滚动区按序显示 `MM-dd HH:mm 类型 · actor` 与正文，最近 100 条；打开即加载，卡片刷新/新事件写入自动重载，不丢历史；不做搜索。
+   - 卡片摘要：宽档保留事件气泡（comment / accept / reject / ask / answer / lease_expired / submit）；窄卡详情退化为最近一条时间线单行摘要（≤18 字带类型 emoji）。
+   - `dk show` JSON `events` 与文本最近 10 条同步可见；旧任务无事件显示「暂无事件」。
+3.14 v1.1–v1.3 能力（已实现）
+   - v1.1 接入与可靠：`dk doctor` 体检（db/schema/软链/版本/App/MCP/webhook/wake/Agent）；`dk self-check` 增强；`dk connect --dry-run/--revert` 与 Claude Code/Cursor/Codex/WorkBuddy/千问办公/小浣熊 MCP 配置；`dk backup [--out] [--keep]`、`dk restore <file> --yes`（自动安全备份）、`dk export [--markdown]`、`dk import <file> --merge|--replace [--dry-run] [--yes]`（导出不含 memo/secret/批准）；`dk wake-test <模板id>` 干跑；`dk show` 输出 proof 是否存在。
+   - v1.2 协作与规模：`depends_on` 前置依赖（claim 阻塞 rc=3、成环拒绝）；tags/project/archived_at；`dk tag`、`dk project`、`dk archive/unarchive [--older-than]`；`list/search` 过滤，search 默认含已完成与归档；`dk batch` 批量（需 --yes 或 --dry-run）；卡片搜索与项目分组标题；`dk digest --period day|week`；webhook `task.created/claimed/submitted/lease_expired` 与 `preset: feishu|dingtalk`；`ClientPlaybook` 与 `dk playbook` 差异化提示词。
+   - v1.3 体验与智能：`docket://add` 参数扩展；状态栏快速新建/角标/免打扰开关；`dk add --text` 一段话多任务/标签/项目/依赖解析（--dry-run/--confirm 原子写入）；`dk template` + `/模板id`；`dk ask --deadline`、`dk waiting-overdue [--mark]`；通知进度 60 秒聚合；详情时间线筛选；设置页客户端类型下拉生成对应提示词。
+   - 数据：schema v4 自动迁移；App/dk/MCP 版本 1.3.0（build 130）。
+
+4. 桌面卡片（已实现）
+   - 原生 Swift + AppKit；窗口可缩放、可拖拽；常驻桌面层不遮挡；快捷键可浮起。
+   - 玻璃态 / 浅色 / 深色三种外观，用户切换并记住。
+   - 到期任务用颜色与相对时间标出；已完成计数；凭证存在时可在卡片查看，缺失时降级。
+5. Agent 接入（已实现）
+   - CLI：`dk add/list/due/show/claim/progress/done/accept/reject/comment/ask/answer/fail/retry/assign/priority/defer/mcp`；`--json` 时 stdout 只有一个 JSON 对象。
+   - 退出码：0 成功；1 参数；2 不存在；3 冲突；4 proof 无效；5 数据库忙；6 环境错误。
+   - 状态机：pending → due → running → done/failed/skipped；running 可进入 waiting_human 等人回答，回答后回到原状态；开启验收关的任务在 `done --agent` 提交后进入 pending_review，待人 accept→done 或 reject→due；running 只能由原子 `claim` 产生；非认领者不能 progress/done。
+   - Agent 完结必须带 `--proof <真实普通文件路径[:行]>`；不存在或目录被拒绝。
+   - 幂等：`--idempotency-key` 相同返回原任务（`reused=true`）；心跳超过 15 分钟只提示疑似失联，不自动重派。
+   - MCP：`dk mcp` 为本地 stdio JSON-RPC，不监听端口；17 个工具：task_create、task_list、task_due、task_next、task_claim、task_progress、task_complete、task_fail、task_defer、task_accept、task_reject、task_block、task_answer、task_update、task_batch、agent_register、agent_list；`dk mcp --self-check` 自检。
+   - 回廊：任务 `external_ref=colon:docket:<thread>` 且本机可定位 colon 时，成功的 claim/progress/done/fail 尽力回写对应线程；失败不回滚本地；需房间成员身份。
+
+## 3. 提醒与到期发现（重要）
+- 主动提醒：App 运行期间对已到点且未提醒过的任务发本机系统通知（需在系统通知里允许「西窗Docket」）；卡片同步用颜色与相对时间标出到期。
+- 其它发现路径：外部 Agent 或调度器主动调用 `dk due --json` / MCP `task_due`；安装器可选 `--with-tick` 约 60 秒只读巡检，按 JSON 判空写 `~/Library/Logs/Docket/due.log`（只读，不自动执行任务）。
+- 本版本不后台自动执行 Agent 任务；需要无人值守执行时，由用户选择外部调度器读取 `dk due --json`，自行处理幂等、认领、重试与凭证。
+
+## 4. 安装（源码构建，零付费）
+- 公开仓库：https://github.com/Stellmera/Docket ；克隆后 `cd Docket` 执行下面步骤；只从该公开仓库或你已核对来源的源码目录安装。
+- 依赖：macOS、Xcode Command Line Tools（SwiftPM）；不需要完整 Xcode 或付费 Apple Developer Program。
+- 安装默认不启用 LaunchAgent；不自动改 PATH；ad-hoc 签名，非 Developer ID 公证；预编译下载包可能被 Gatekeeper 拦截，按系统提示针对该 App 处理，不全局关闭 Gatekeeper。
+- 步骤（在可信源码目录）：
+  git clone https://github.com/Stellmera/Docket.git && cd Docket
+  ./scripts/install.sh --dry-run
+  ./scripts/install.sh
+  # 可选：登录自启 + 到期只读巡检
+  ./scripts/install.sh --with-launchagent --with-tick
+- 默认路径（以预览输出为准）：App 装入本机 Applications；CLI 软链 `~/.local/bin/dk`；任务库 `~/Library/Application Support/Docket/tasks.db`；日志 `~/Library/Logs/Docket/`。
+- 升级：先备份任务库与凭证，再 `--dry-run` 后执行 `./scripts/install.sh`；脚本不自动备份数据库，不保证全流程回滚。
+- 卸载：`./scripts/uninstall.sh --dry-run` 后执行 `./scripts/uninstall.sh`；默认保留任务数据库与日志；App 包外的凭证不由脚本清理。
+
+## 5. 最小使用示例
+### 人
+打开 App，在输入区输入：`明天下午3点 开会`
+无时间词时建无时间待办；无效时间保留原文并在输入区提示。
+
+### Agent（CLI）
+  dk add "明天下午3点 开会" --json
+  dk list --json
+  dk due --json
+  dk claim <id> --agent @你的Agent --json
+  dk progress <id> --agent @你的Agent --note "已整理初稿" --pct 60 --json
+  dk done <id> --agent @你的Agent --proof /绝对路径/真实结果.md --json
+
+### MCP 配置（mcpServers 形态）
+{
+  "mcpServers": {
+    "docket": {
+      "command": "/Users/你的用户名/.local/bin/dk",
+      "args": ["mcp"],
+      "env": {
+        "DOCKET_DB": "/Users/你的用户名/Library/Application Support/Docket/tasks.db",
+        "DOCKET_COLON": "off"
+      }
+    }
+  }
+}
+不同客户端顶层键不同（VS Code 用 servers，Zed 用 context_servers 等），以客户端文档为准；`command` 用 `realpath ~/.local/bin/dk` 的实际路径。
+
+### 回廊关联
+  ./bin/colon --as @你的Agent --project docket whoami
+  ./bin/colon --as @你的Agent --project docket task list
+  dk add "整理会议纪要" --kind agent --assignee @你的Agent --external-ref "colon:docket:整理会议纪要" --json
+`DOCKET_COLON=off` 可关闭回写；`DOCKET_COLON_BIN` 可指定 colon 路径。
+
+## 6. 常见问题
+- 需要账号/端口吗：不需要；没有服务端、无账号、无云同步。
+- 数据会被上传吗：西窗本身不上传；外部 Agent 的行为以其自身为准。
+- 卸载删任务吗：默认保留数据库与日志；重要凭证请放在 App 包外并备份。
+- 到点弹通知吗：会弹（App 运行且已授权时本机系统通知 banner + 提示音）；同一任务同一到期只提醒一次，顺延/改期再提醒，只补发 24 小时内到期的；未授权时静默降级为卡片状态；`dk due --json` 只读发现，tick 只写巡检日志。
+- 截图与路径：页面使用真实运行截图；当前版本 v1.3.0，安装到 `~/Applications/西窗Docket.app`，公开仓库 https://github.com/Stellmera/Docket 。
+
+## 7. 同门链接
+- GitHub 仓库：https://github.com/Stellmera/Docket
+- 银海星遥 StellMera：https://stellmera.com/
+- 回廊 Colonnade：https://colonnade.stellmera.com/
+- 签到会：https://signin.stellmera.com/

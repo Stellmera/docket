@@ -1,0 +1,43 @@
+# 西窗 Docket · robots.txt
+# 欢迎搜索引擎与 AI 索引/引用爬虫抓取，便于准确收录与引用。
+
+# ---- 搜索引擎 ----
+User-agent: Baiduspider
+User-agent: Baiduspider-render
+User-agent: Sogou web spider
+User-agent: 360Spider
+User-agent: Bytespider
+User-agent: YisouSpider
+User-agent: Googlebot
+User-agent: Bingbot
+User-agent: Applebot
+User-agent: DuckDuckBot
+Allow: /
+
+# ---- AI 检索型（回答问题时实时取用页面）----
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: Claude-SearchBot
+User-agent: Claude-User
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+User-agent: Kimi-SearchBot
+User-agent: Kimi-User
+User-agent: HySpider
+Allow: /
+
+# ---- AI 训练型 ----
+User-agent: GPTBot
+User-agent: ClaudeBot
+User-agent: Claude-Agent
+User-agent: Google-Extended
+User-agent: Applebot-Extended
+User-agent: CCBot
+User-agent: meta-externalagent
+User-agent: KimiBot
+Allow: /
+
+User-agent: *
+Allow: /
+
+Sitemap: __SITE__/sitemap.xml

@@ -1,0 +1,892 @@
+[
+  {
+    "n": 1,
+    "input": "明天下午3点",
+    "base": "2026-12-25 17:36",
+    "due_local": "2026-12-26 15:00",
+    "due_at": "2026-12-26T07:00:00Z",
+    "error": null,
+    "warnings": [],
+    "raw_mark": "—",
+    "rec": "单次"
+  },
+  {
+    "n": 2,
+    "input": "明天上午9点",
+    "base": "2026-12-25 17:36",
+    "due_local": "2026-12-26 09:00",
+    "due_at": "2026-12-26T01:00:00Z",
+    "error": null,
+    "warnings": [],
+    "raw_mark": "—",
+    "rec": "单次"
+  },
+  {
+    "n": 3,
+    "input": "后天晚上8点",
+    "base": "2026-12-25 17:36",
+    "due_local": "2026-12-27 20:00",
+    "due_at": "2026-12-27T12:00:00Z",
+    "error": null,
+    "warnings": [],
+    "raw_mark": "—",
+    "rec": "单次"
+  },
+  {
+    "n": 4,
+    "input": "大后天下午2点",
+    "base": "2026-12-25 17:36",
+    "due_local": "2026-12-28 14:00",
+    "due_at": "2026-12-28T06:00:00Z",
+    "error": null,
+    "warnings": [],
+    "raw_mark": "—",
+    "rec": "单次"
+  },
+  {
+    "n": 5,
+    "input": "3天后",
+    "base": "2026-12-25 17:36",
+    "due_local": "2026-12-28 17:36",
+    "due_at": "2026-12-28T09:36:00Z",
+    "error": null,
+    "warnings": [],
+    "raw_mark": "**#767 修正**：相对时长保留当前时分，不套 09:00",
+    "rec": "单次"
+  },
+  {
+    "n": 6,
+    "input": "3天后的下午2点",
+    "base": "2026-12-25 17:36",
+    "due_local": "2026-12-28 14:00",
+    "due_at": "2026-12-28T06:00:00Z",
+    "error": null,
+    "warnings": [],
+    "raw_mark": "—",
+    "rec": "单次"
+  },
+  {
+    "n": 7,
+    "input": "今天下午3点",
+    "base": "2026-12-25 17:36",
+    "due_local": null,
+    "due_at": null,
+    "error": "time_in_past",
+    "warnings": [],
+    "raw_mark": "`time_in_past`（17:36 已过）",
+    "rec": "—"
+  },
+  {
+    "n": 8,
+    "input": "中午十二点",
+    "base": "2026-12-25 17:36",
+    "due_local": "2026-12-26 12:00",
+    "due_at": "2026-12-26T04:00:00Z",
+    "error": null,
+    "warnings": [
+      "rolled"
+    ],
+    "raw_mark": "`rolled`（今天 12:00 已过）",
+    "rec": "单次"
+  },
+  {
+    "n": 9,
+    "input": "晚上十一点半",
+    "base": "2026-12-25 17:36",
+    "due_local": "2026-12-25 23:30",
+    "due_at": "2026-12-25T15:30:00Z",
+    "error": null,
+    "warnings": [],
+    "raw_mark": "未过，不滚",
+    "rec": "单次"
+  },
+  {
+    "n": 10,
+    "input": "凌晨两点",
+    "base": "2026-12-25 17:36",
+    "due_local": "2026-12-26 02:00",
+    "due_at": "2026-12-25T18:00:00Z",
+    "error": null,
+    "warnings": [
+      "rolled"
+    ],
+    "raw_mark": "`rolled`",
+    "rec": "单次"
+  },
+  {
+    "n": 11,
+    "input": "早上7点",
+    "base": "2026-12-25 17:36",
+    "due_local": "2026-12-26 07:00",
+    "due_at": "2026-12-25T23:00:00Z",
+    "error": null,
+    "warnings": [
+      "rolled"
+    ],
+    "raw_mark": "`rolled`",
+    "rec": "单次"
+  },
+  {
+    "n": 12,
+    "input": "十点",
+    "base": "2026-12-25 17:36",
+    "due_local": "2026-12-26 10:00",
+    "due_at": "2026-12-26T02:00:00Z",
+    "error": null,
+    "warnings": [
+      "rolled"
+    ],
+    "raw_mark": "无时段前缀=10:00；`rolled`",
+    "rec": "单次"
+  },
+  {
+    "n": 13,
+    "input": "下午十二点",
+    "base": "2026-12-25 17:36",
+    "due_local": "2026-12-26 12:00",
+    "due_at": "2026-12-26T04:00:00Z",
+    "error": null,
+    "warnings": [
+      "ambiguous"
+    ],
+    "raw_mark": "`ambiguous`（下午12点按 12:00）",
+    "rec": "单次"
+  },
+  {
+    "n": 14,
+    "input": "午夜十二点",
+    "base": "2026-12-25 17:36",
+    "due_local": "2026-12-26 00:00",
+    "due_at": "2026-12-25T16:00:00Z",
+    "error": null,
+    "warnings": [],
+    "raw_mark": "归次日 00:00",
+    "rec": "单次"
+  },
+  {
+    "n": 15,
+    "input": "明天",
+    "base": "2026-12-25 17:36",
+    "due_local": "2026-12-26 09:00",
+    "due_at": "2026-12-26T01:00:00Z",
+    "error": null,
+    "warnings": [],
+    "raw_mark": "缺省时间",
+    "rec": "单次"
+  },
+  {
+    "n": 16,
+    "input": "明天上午",
+    "base": "2026-12-25 17:36",
+    "due_local": "2026-12-26 09:00",
+    "due_at": "2026-12-26T01:00:00Z",
+    "error": null,
+    "warnings": [],
+    "raw_mark": "时段缺省",
+    "rec": "单次"
+  },
+  {
+    "n": 17,
+    "input": "下午",
+    "base": "2026-12-25 17:36",
+    "due_local": "2026-12-26 15:00",
+    "due_at": "2026-12-26T07:00:00Z",
+    "error": null,
+    "warnings": [
+      "rolled"
+    ],
+    "raw_mark": "`rolled`",
+    "rec": "单次"
+  },
+  {
+    "n": 18,
+    "input": "下周一上午十点",
+    "base": "2026-12-25 17:36",
+    "due_local": "2026-12-28 10:00",
+    "due_at": "2026-12-28T02:00:00Z",
+    "error": null,
+    "warnings": [],
+    "raw_mark": "—",
+    "rec": "单次"
+  },
+  {
+    "n": 19,
+    "input": "周一上午十点",
+    "base": "2026-12-25 17:36",
+    "due_local": "2026-12-28 10:00",
+    "due_at": "2026-12-28T02:00:00Z",
+    "error": null,
+    "warnings": [],
+    "raw_mark": "与 #18 同值（今天是周五）",
+    "rec": "单次"
+  },
+  {
+    "n": 20,
+    "input": "下周三",
+    "base": "2026-12-25 17:36",
+    "due_local": "2026-12-30 09:00",
+    "due_at": "2026-12-30T01:00:00Z",
+    "error": null,
+    "warnings": [],
+    "raw_mark": "缺省时间",
+    "rec": "单次"
+  },
+  {
+    "n": 21,
+    "input": "每周一上午十点",
+    "base": "2026-12-25 17:36",
+    "due_local": "2026-12-28 10:00",
+    "due_at": "2026-12-28T02:00:00Z",
+    "error": null,
+    "warnings": [],
+    "raw_mark": "—",
+    "rec": "`weekly[mon]@10:00` / due"
+  },
+  {
+    "n": 22,
+    "input": "每周五下午6点",
+    "base": "2026-12-25 17:36",
+    "due_local": "2026-12-25 18:00",
+    "due_at": "2026-12-25T10:00:00Z",
+    "error": null,
+    "warnings": [],
+    "raw_mark": "今天 18:00 未到，取今天",
+    "rec": "`weekly[fri]@18:00` / due"
+  },
+  {
+    "n": 23,
+    "input": "每周一三五早上8点",
+    "base": "2026-12-25 17:36",
+    "due_local": "2026-12-28 08:00",
+    "due_at": "2026-12-28T00:00:00Z",
+    "error": null,
+    "warnings": [],
+    "raw_mark": "—",
+    "rec": "`weekly[mon,wed,fri]@08:00` / due"
+  },
+  {
+    "n": 24,
+    "input": "每2周周一",
+    "base": "2026-12-25 17:36",
+    "due_local": "2026-12-28 09:00",
+    "due_at": "2026-12-28T01:00:00Z",
+    "error": null,
+    "warnings": [],
+    "raw_mark": "缺省时间",
+    "rec": "`weekly interval2 [mon]@09:00`"
+  },
+  {
+    "n": 25,
+    "input": "每天上午9点",
+    "base": "2026-12-25 17:36",
+    "due_local": "2026-12-26 09:00",
+    "due_at": "2026-12-26T01:00:00Z",
+    "error": null,
+    "warnings": [],
+    "raw_mark": "首实例在将来",
+    "rec": "`daily@09:00` / due"
+  },
+  {
+    "n": 26,
+    "input": "每天",
+    "base": "2026-12-25 17:36",
+    "due_local": "2026-12-26 09:00",
+    "due_at": "2026-12-26T01:00:00Z",
+    "error": null,
+    "warnings": [],
+    "raw_mark": "缺省",
+    "rec": "`daily@09:00` / due"
+  },
+  {
+    "n": 27,
+    "input": "每3天",
+    "base": "2026-12-25 17:36",
+    "due_local": "2026-12-28 09:00",
+    "due_at": "2026-12-28T01:00:00Z",
+    "error": null,
+    "warnings": [],
+    "raw_mark": "—",
+    "rec": "`daily interval3@09:00` / due"
+  },
+  {
+    "n": 28,
+    "input": "每3天（完成后）",
+    "base": "2026-12-25 17:36",
+    "due_local": "2026-12-28 09:00",
+    "due_at": "2026-12-28T01:00:00Z",
+    "error": null,
+    "warnings": [],
+    "raw_mark": "完成后再 +3 天",
+    "rec": "`daily interval3` / **completion**"
+  },
+  {
+    "n": 29,
+    "input": "每月3号中午十二点",
+    "base": "2026-12-25 17:36",
+    "due_local": "2027-01-03 12:00",
+    "due_at": "2027-01-03T04:00:00Z",
+    "error": null,
+    "warnings": [],
+    "raw_mark": "12-03 已过 → 跨年",
+    "rec": "`monthly[3]@12:00` / due"
+  },
+  {
+    "n": 30,
+    "input": "每月1号",
+    "base": "2026-12-25 17:36",
+    "due_local": "2027-01-01 09:00",
+    "due_at": "2027-01-01T01:00:00Z",
+    "error": null,
+    "warnings": [],
+    "raw_mark": "缺省时间",
+    "rec": "`monthly[1]@09:00` / due"
+  },
+  {
+    "n": 31,
+    "input": "每月31号",
+    "base": "2026-12-25 17:36",
+    "due_local": "2026-12-31 09:00",
+    "due_at": "2026-12-31T01:00:00Z",
+    "error": null,
+    "warnings": [],
+    "raw_mark": "2/4/6/9/11 月跳过",
+    "rec": "`monthly[31]@09:00`, `overflow:skip`"
+  },
+  {
+    "n": 32,
+    "input": "每月29号",
+    "base": "2026-12-25 17:36",
+    "due_local": "2026-12-29 09:00",
+    "due_at": "2026-12-29T01:00:00Z",
+    "error": null,
+    "warnings": [],
+    "raw_mark": "平年 2 月跳过",
+    "rec": "`monthly[29]@09:00`"
+  },
+  {
+    "n": 33,
+    "input": "每天上午9点，共5次",
+    "base": "2026-12-25 17:36",
+    "due_local": "2026-12-26 09:00",
+    "due_at": "2026-12-26T01:00:00Z",
+    "error": null,
+    "warnings": [],
+    "raw_mark": "5 个实例后停",
+    "rec": "`daily@09:00, count=5`"
+  },
+  {
+    "n": 34,
+    "input": "每周一，到2027年3月31日",
+    "base": "2026-12-25 17:36",
+    "due_local": "2026-12-28 09:00",
+    "due_at": "2026-12-28T01:00:00Z",
+    "error": null,
+    "warnings": [],
+    "raw_mark": "until 按当日 23:59 计（15:59Z）",
+    "rec": "`weekly[mon]@09:00, until=2027-03-31`"
+  },
+  {
+    "n": 35,
+    "input": "2月29日",
+    "base": "2026-12-25 17:36",
+    "due_local": "2028-02-29 09:00",
+    "due_at": "2028-02-29T01:00:00Z",
+    "error": null,
+    "warnings": [],
+    "raw_mark": "跨闰年：取下一个 2/29（2028 闰年）",
+    "rec": "单次"
+  },
+  {
+    "n": 36,
+    "input": "1月3号",
+    "base": "2026-12-25 17:36",
+    "due_local": "2027-01-03 09:00",
+    "due_at": "2027-01-03T01:00:00Z",
+    "error": null,
+    "warnings": [],
+    "raw_mark": "今年该日已过 → 明年",
+    "rec": "单次"
+  },
+  {
+    "n": 37,
+    "input": "下个月1号",
+    "base": "2026-12-25 17:36",
+    "due_local": "2027-01-01 09:00",
+    "due_at": "2027-01-01T01:00:00Z",
+    "error": null,
+    "warnings": [],
+    "raw_mark": "跨年",
+    "rec": "单次"
+  },
+  {
+    "n": 38,
+    "input": "12月28日14:00",
+    "base": "2026-12-25 17:36",
+    "due_local": "2026-12-28 14:00",
+    "due_at": "2026-12-28T06:00:00Z",
+    "error": null,
+    "warnings": [],
+    "raw_mark": "绝对日期",
+    "rec": "单次"
+  },
+  {
+    "n": 39,
+    "input": "2027-01-01 00:00",
+    "base": "2026-12-25 17:36",
+    "due_local": "2027-01-01 00:00",
+    "due_at": "2026-12-31T16:00:00Z",
+    "error": null,
+    "warnings": [],
+    "raw_mark": "跨年且 UTC 回退一天",
+    "rec": "单次"
+  },
+  {
+    "n": 40,
+    "input": "这周五下午5点",
+    "base": "2026-12-25 17:36",
+    "due_local": null,
+    "due_at": null,
+    "error": "time_in_past",
+    "warnings": [],
+    "raw_mark": "`time_in_past`（今天 17:00 已过）",
+    "rec": "—"
+  },
+  {
+    "n": 41,
+    "input": "月底",
+    "base": "2026-12-25 17:36",
+    "due_local": null,
+    "due_at": null,
+    "error": "unsupported",
+    "warnings": [],
+    "raw_mark": "`unsupported`",
+    "rec": "—"
+  },
+  {
+    "n": 42,
+    "input": "改天",
+    "base": "2026-12-25 17:36",
+    "due_local": null,
+    "due_at": null,
+    "error": "unsupported",
+    "warnings": [],
+    "raw_mark": "`unsupported`",
+    "rec": "—"
+  },
+  {
+    "n": 43,
+    "input": "每月第1个周一",
+    "base": "2026-12-25 17:36",
+    "due_local": null,
+    "due_at": null,
+    "error": "unsupported",
+    "warnings": [],
+    "raw_mark": "`unsupported`（BYSETPOS）",
+    "rec": "—"
+  },
+  {
+    "n": 44,
+    "input": "2月30日",
+    "base": "2026-12-25 17:36",
+    "due_local": null,
+    "due_at": null,
+    "error": "invalid_time",
+    "warnings": [],
+    "raw_mark": "`invalid_time`",
+    "rec": "—"
+  },
+  {
+    "n": 45,
+    "input": "12月25日25:00",
+    "base": "2026-12-25 17:36",
+    "due_local": null,
+    "due_at": null,
+    "error": "invalid_time",
+    "warnings": [],
+    "raw_mark": "`invalid_time`",
+    "rec": "—"
+  },
+  {
+    "n": 46,
+    "input": "上午15点",
+    "base": "2026-12-25 17:36",
+    "due_local": null,
+    "due_at": null,
+    "error": "invalid_time",
+    "warnings": [],
+    "raw_mark": "`invalid_time`（时段与 24h 冲突）",
+    "rec": "—"
+  },
+  {
+    "n": 47,
+    "input": "写周报",
+    "base": "2026-12-25 17:36",
+    "due_local": null,
+    "due_at": null,
+    "error": "no_time",
+    "warnings": [],
+    "raw_mark": "`no_time`（回落为无时间待办）",
+    "rec": "—"
+  },
+  {
+    "n": 48,
+    "input": "每周一上午十点",
+    "base": "2026-12-28 11:00",
+    "due_local": "2027-01-04 10:00",
+    "due_at": "2027-01-04T02:00:00Z",
+    "error": null,
+    "warnings": [],
+    "raw_mark": "今天就是周一且已过 → 下周一",
+    "rec": "`weekly[mon]@10:00`"
+  },
+  {
+    "n": 49,
+    "input": "上午",
+    "base": "2026-12-25 17:36",
+    "due_local": "2026-12-26 09:00",
+    "due_at": "2026-12-26T01:00:00Z",
+    "error": null,
+    "warnings": [
+      "assumed_period_time",
+      "rolled"
+    ],
+    "raw_mark": "`assumed_period_time` + `rolled`（今天 09:00 已过）",
+    "rec": "单次"
+  },
+  {
+    "n": 50,
+    "input": "中午",
+    "base": "2026-12-25 17:36",
+    "due_local": "2026-12-26 12:00",
+    "due_at": "2026-12-26T04:00:00Z",
+    "error": null,
+    "warnings": [
+      "assumed_period_time",
+      "rolled"
+    ],
+    "raw_mark": "`assumed_period_time` + `rolled`",
+    "rec": "单次"
+  },
+  {
+    "n": 51,
+    "input": "下午",
+    "base": "2026-12-25 17:36",
+    "due_local": "2026-12-26 15:00",
+    "due_at": "2026-12-26T07:00:00Z",
+    "error": null,
+    "warnings": [
+      "assumed_period_time",
+      "rolled"
+    ],
+    "raw_mark": "`assumed_period_time` + `rolled`（同 #17）",
+    "rec": "单次"
+  },
+  {
+    "n": 52,
+    "input": "傍晚",
+    "base": "2026-12-25 17:36",
+    "due_local": "2026-12-25 18:00",
+    "due_at": "2026-12-25T10:00:00Z",
+    "error": null,
+    "warnings": [
+      "assumed_period_time"
+    ],
+    "raw_mark": "`assumed_period_time`（今天 18:00 未到）",
+    "rec": "单次"
+  },
+  {
+    "n": 53,
+    "input": "晚上",
+    "base": "2026-12-25 17:36",
+    "due_local": "2026-12-25 20:00",
+    "due_at": "2026-12-25T12:00:00Z",
+    "error": null,
+    "warnings": [
+      "assumed_period_time"
+    ],
+    "raw_mark": "`assumed_period_time`（今天 20:00 未到）",
+    "rec": "单次"
+  },
+  {
+    "n": 54,
+    "input": "凌晨",
+    "base": "2026-12-25 17:36",
+    "due_local": "2026-12-26 02:00",
+    "due_at": "2026-12-25T18:00:00Z",
+    "error": null,
+    "warnings": [
+      "assumed_period_time",
+      "rolled"
+    ],
+    "raw_mark": "`assumed_period_time` + `rolled`",
+    "rec": "单次"
+  },
+  {
+    "n": 55,
+    "input": "午夜",
+    "base": "2026-12-25 17:36",
+    "due_local": "2026-12-26 00:00",
+    "due_at": "2026-12-25T16:00:00Z",
+    "error": null,
+    "warnings": [
+      "assumed_period_time"
+    ],
+    "raw_mark": "`assumed_period_time`（归次日，同 #14）",
+    "rec": "单次"
+  },
+  {
+    "n": 56,
+    "input": "明天上午",
+    "base": "2026-12-25 17:36",
+    "due_local": "2026-12-26 09:00",
+    "due_at": "2026-12-26T01:00:00Z",
+    "error": null,
+    "warnings": [
+      "assumed_period_time"
+    ],
+    "raw_mark": "`assumed_period_time`（同 #16）",
+    "rec": "单次"
+  },
+  {
+    "n": 57,
+    "input": "今天下午",
+    "base": "2026-12-25 17:36",
+    "due_local": null,
+    "due_at": null,
+    "error": "time_in_past",
+    "warnings": [],
+    "raw_mark": "`time_in_past`（今天 15:00 已过）",
+    "rec": "—"
+  },
+  {
+    "n": 58,
+    "input": "半小时后",
+    "base": "2026-12-25 17:36",
+    "due_local": "2026-12-25 18:06",
+    "due_at": "2026-12-25T10:06:00Z",
+    "error": null,
+    "warnings": [],
+    "raw_mark": "保留当前时刻（17:36+30m）",
+    "rec": "单次"
+  },
+  {
+    "n": 59,
+    "input": "30分钟后",
+    "base": "2026-12-25 17:36",
+    "due_local": "2026-12-25 18:06",
+    "due_at": "2026-12-25T10:06:00Z",
+    "error": null,
+    "warnings": [],
+    "raw_mark": "与 #58 同义",
+    "rec": "单次"
+  },
+  {
+    "n": 60,
+    "input": "2小时后",
+    "base": "2026-12-25 17:36",
+    "due_local": "2026-12-25 19:36",
+    "due_at": "2026-12-25T11:36:00Z",
+    "error": null,
+    "warnings": [],
+    "raw_mark": "保留当前时刻",
+    "rec": "单次"
+  },
+  {
+    "n": 61,
+    "input": "3天后",
+    "base": "2026-12-25 17:36",
+    "due_local": "2026-12-28 17:36",
+    "due_at": "2026-12-28T09:36:00Z",
+    "error": null,
+    "warnings": [],
+    "raw_mark": "同 #5（修正后）",
+    "rec": "单次"
+  },
+  {
+    "n": 62,
+    "input": "3天后的下午2点",
+    "base": "2026-12-25 17:36",
+    "due_local": "2026-12-28 14:00",
+    "due_at": "2026-12-28T06:00:00Z",
+    "error": null,
+    "warnings": [],
+    "raw_mark": "明确时间优先（同 #6）",
+    "rec": "单次"
+  },
+  {
+    "n": 63,
+    "input": "2周后",
+    "base": "2026-12-25 17:36",
+    "due_local": "2027-01-08 17:36",
+    "due_at": "2027-01-08T09:36:00Z",
+    "error": null,
+    "warnings": [],
+    "raw_mark": "+14 天，保留时刻",
+    "rec": "单次"
+  },
+  {
+    "n": 64,
+    "input": "下月8号",
+    "base": "2026-12-25 17:36",
+    "due_local": "2027-01-08 09:00",
+    "due_at": "2027-01-08T01:00:00Z",
+    "error": null,
+    "warnings": [],
+    "raw_mark": "缺省 09:00",
+    "rec": "单次"
+  },
+  {
+    "n": 65,
+    "input": "下月8号下午3点",
+    "base": "2026-12-25 17:36",
+    "due_local": "2027-01-08 15:00",
+    "due_at": "2027-01-08T07:00:00Z",
+    "error": null,
+    "warnings": [],
+    "raw_mark": "跨年",
+    "rec": "单次"
+  },
+  {
+    "n": 66,
+    "input": "下月31号",
+    "base": "2026-12-25 17:36",
+    "due_local": "2027-01-31 09:00",
+    "due_at": "2027-01-31T01:00:00Z",
+    "error": null,
+    "warnings": [],
+    "raw_mark": "下月=1 月，有 31 号，合法",
+    "rec": "单次"
+  },
+  {
+    "n": 67,
+    "input": "下月31号",
+    "base": "2027-01-15 10:00",
+    "due_local": null,
+    "due_at": null,
+    "error": "invalid_time",
+    "warnings": [],
+    "raw_mark": "`invalid_time`（2 月无 31 号，**不 clamp**）",
+    "rec": "—"
+  },
+  {
+    "n": 68,
+    "input": "下月",
+    "base": "2026-12-25 17:36",
+    "due_local": null,
+    "due_at": null,
+    "error": "unsupported",
+    "warnings": [],
+    "raw_mark": "`unsupported`（单独下月，缺日期）",
+    "rec": "—"
+  },
+  {
+    "n": 69,
+    "input": "周末",
+    "base": "2026-12-25 17:36",
+    "due_local": null,
+    "due_at": null,
+    "error": "unsupported",
+    "warnings": [],
+    "raw_mark": "`unsupported`",
+    "rec": "—"
+  },
+  {
+    "n": 70,
+    "input": "月底",
+    "base": "2026-12-25 17:36",
+    "due_local": null,
+    "due_at": null,
+    "error": "unsupported",
+    "warnings": [],
+    "raw_mark": "`unsupported`（同 #41）",
+    "rec": "—"
+  },
+  {
+    "n": 71,
+    "input": "月初",
+    "base": "2026-12-25 17:36",
+    "due_local": null,
+    "due_at": null,
+    "error": "unsupported",
+    "warnings": [],
+    "raw_mark": "`unsupported`",
+    "rec": "—"
+  },
+  {
+    "n": 72,
+    "input": "过两天",
+    "base": "2026-12-25 17:36",
+    "due_local": null,
+    "due_at": null,
+    "error": "unsupported",
+    "warnings": [],
+    "raw_mark": "`unsupported`（无量纲）",
+    "rec": "—"
+  },
+  {
+    "n": 73,
+    "input": "一会儿",
+    "base": "2026-12-25 17:36",
+    "due_local": null,
+    "due_at": null,
+    "error": "unsupported",
+    "warnings": [],
+    "raw_mark": "`unsupported`",
+    "rec": "—"
+  },
+  {
+    "n": 74,
+    "input": "马上",
+    "base": "2026-12-25 17:36",
+    "due_local": null,
+    "due_at": null,
+    "error": "unsupported",
+    "warnings": [],
+    "raw_mark": "`unsupported`",
+    "rec": "—"
+  },
+  {
+    "n": 75,
+    "input": "下周三下午3点",
+    "base": "2026-12-25 17:36",
+    "due_local": "2026-12-30 15:00",
+    "due_at": "2026-12-30T07:00:00Z",
+    "error": null,
+    "warnings": [],
+    "raw_mark": "日期+明确时间",
+    "rec": "单次"
+  },
+  {
+    "n": 76,
+    "input": "3天后上午9点",
+    "base": "2026-12-25 17:36",
+    "due_local": "2026-12-28 09:00",
+    "due_at": "2026-12-28T01:00:00Z",
+    "error": null,
+    "warnings": [],
+    "raw_mark": "明确时段覆盖时长时分",
+    "rec": "单次"
+  },
+  {
+    "n": 77,
+    "input": "45分钟后",
+    "base": "2026-12-25 17:36",
+    "due_local": "2026-12-25 18:21",
+    "due_at": "2026-12-25T10:21:00Z",
+    "error": null,
+    "warnings": [],
+    "raw_mark": "保留当前时刻",
+    "rec": "单次"
+  },
+  {
+    "n": 78,
+    "input": "12小时后",
+    "base": "2026-12-25 17:36",
+    "due_local": "2026-12-26 05:36",
+    "due_at": "2026-12-25T21:36:00Z",
+    "error": null,
+    "warnings": [],
+    "raw_mark": "跨午夜，UTC 回退一天",
+    "rec": "单次"
+  }
+]

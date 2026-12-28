@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>反馈与需求｜西窗 Docket</title>
+  <meta name="description" content="写下来，我们会回。每条反馈都有状态，从「新」走到「已上线」。也可发邮件到 stellmera@qq.com。">
+  <meta name="keywords" content="西窗Docket反馈,需求反馈,Agent 协同清单,西窗 Docket">
+  <meta name="theme-color" content="#064D3F">
+  <link rel="canonical" href="__SITE__/feedback.html">
+  <link rel="icon" type="image/svg+xml" href="./assets/brand/favicon.svg">
+  <link rel="apple-touch-icon" href="./assets/brand/appicon-1024.png">
+  <link rel="stylesheet" href="./assets/css/site.css">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="西窗 Docket">
+  <meta property="og:title" content="反馈与需求｜西窗 Docket">
+  <meta property="og:description" content="写下来，我们会回。每条反馈都有状态，从「新」走到「已上线」。">
+  <meta property="og:url" content="__SITE__/feedback.html">
+  <meta property="og:image" content="__SITE__/assets/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到正文</a>
+  <header class="nav" id="siteNav">
+    <div class="wrap nav-inner">
+      <a class="brand" href="./" aria-label="西窗 Docket 首页">
+        <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 64 64"><rect width="64" height="64" rx="18" fill="#0B7A63"/><path d="M17.9 17.4 L46.1 20.7 L46.1 43.3 L17.9 46.6 Z M22.4 22.0 L41.6 25.3 L41.6 38.7 L22.4 42.0 Z" fill="#FFFFFF" fill-rule="evenodd"/><path d="M30.2 22.2 L33.8 22.9 L33.8 41.1 L30.2 41.7 Z" fill="#FFFFFF"/><rect x="21.14" y="30.17" width="21.72" height="3.66" fill="#FFFFFF"/></svg></span>
+        西窗 <small>DOCKET</small>
+      </a>
+      <nav class="nav-links" aria-label="站点导航">
+        <a href="./#features">协同清单</a>
+        <a href="./#agents">Agent 接入</a>
+        <a href="./#install">安装</a>
+        <a href="./connect.html">接入指南</a>
+        <a class="active" href="./feedback.html">反馈与需求</a>
+        <a href="./#faq">FAQ</a>
+      </nav>
+      <a class="btn btn-hero-ghost btn-sm nav-cta" href="./#install">下载安装</a>
+    </div>
+  </header>
+  <main id="main">
+    <section class="page-hero" id="top">
+      <div class="wrap">
+        <p class="eyebrow">反馈与需求 · feedback</p>
+        <h1>写下来，我们会回。</h1>
+        <p class="lead">每条都有状态，从「新」走到「已上线」。西窗是 Agent 的可视化协同清单——你提的每一条，我们都会看。</p>
+      </div>
+    </section>
+
+    <section class="page-section" id="form">
+      <div class="wrap">
+        <form class="form-card" id="feedbackForm" novalidate>
+          <label for="fbType">类型</label>
+          <select id="fbType" name="type">
+            <option value="feature">功能需求</option>
+            <option value="experience">体验建议</option>
+            <option value="bug">问题反馈</option>
+            <option value="other">其他</option>
+          </select>
+          <label for="fbContent">正文</label>
+          <textarea id="fbContent" name="content" maxlength="2000" required placeholder="你希望西窗多做什么？在哪一步卡住了？"></textarea>
+          <div class="tiny" style="text-align:right;margin-top:4px"><span id="fbCount">0</span> / 2000</div>
+          <label for="fbContact">联系方式（选填，仅用于回复）</label>
+          <input type="text" id="fbContact" name="contact" maxlength="200" autocomplete="email" placeholder="邮箱 / 微信">
+          <div class="hp" aria-hidden="true">
+            <label for="fbWebsite">网站（请勿填写）</label>
+            <input type="text" id="fbWebsite" name="website" tabindex="-1" autocomplete="off">
+          </div>
+          <div class="row">
+            <button class="btn btn-hero-primary" type="submit" id="fbSubmit">发送反馈</button>
+            <span class="form-msg" id="fbMsg" role="status" aria-live="polite"></span>
+          </div>
+          <p class="tiny" style="margin-top:14px">反馈只在你点「发送」后上传；不包含你的任务内容，也不会自动收集任何信息。也可以直接发邮件到 <a href="mailto:stellmera@qq.com">stellmera@qq.com</a>。隐私说明见 <a href="#privacy">下方</a>。</p>
+        </form>
+
+        <div style="max-width:720px;margin-top:26px">
+          <h2>每条反馈的状态</h2>
+          <div class="status-pills" aria-label="反馈状态">
+            <span>新</span><span>已读</span><span>已采纳</span><span>已排期</span><span>已上线</span><span>不采纳</span>
+          </div>
+          <p class="panel-note">提得多不等于一定做：我们按影响面、代价、定位贴合度排序，理由会写在清单里；不采纳也会回，附原因与替代做法。这里不给具体时间承诺。</p>
+          <h3 style="margin-top:24px">已采纳 / 已上线</h3>
+          <p class="panel-note">这块墙还在攒，先写你的那条。</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="page-section" id="privacy" style="background:var(--surface-2,#F4F7F5)">
+      <div class="wrap prose">
+        <h2>隐私说明</h2>
+        <ul>
+          <li>只做你主动提交：不会自动上报，不采集任务标题、任务明细、文件路径或任何本机数据。</li>
+          <li>联系方式选填，仅用于回复；不会向第三方共享。</li>
+          <li>反馈数据只用于改进西窗。需要删除已提交的反馈或联系方式，发邮件到 <a href="mailto:stellmera@qq.com">stellmera@qq.com</a> 即可。</li>
+          <li>本站不使用 Cookie、不做用户追踪；提交时仅对来源 IP 做匿名哈希用于限流（防刷）。</li>
+        </ul>
+        <h3>其他联系方式</h3>
+        <ul>
+          <li>反馈收集：<a href="mailto:stellmera@qq.com">stellmera@qq.com</a></li>
+          <li>需求定制 / 商务合作：<a href="mailto:custom@stellmera.com">custom@stellmera.com</a></li>
+        </ul>
+      </div>
+    </section>
+  </main>
+  <footer class="footer">
+    <div class="wrap">
+      <div class="footer-top">
+        <div>
+          <a class="brand" href="./" aria-label="西窗 Docket 首页">
+            <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 64 64"><rect width="64" height="64" rx="18" fill="#FFFFFF"/><path d="M17.9 17.4 L46.1 20.7 L46.1 43.3 L17.9 46.6 Z M22.4 22.0 L41.6 25.3 L41.6 38.7 L22.4 42.0 Z" fill="#0B7A63" fill-rule="evenodd"/><path d="M30.2 22.2 L33.8 22.9 L33.8 41.1 L30.2 41.7 Z" fill="#0B7A63"/><rect x="21.14" y="30.17" width="21.72" height="3.66" fill="#0B7A63"/></svg></span>
+            西窗 <small>DOCKET</small>
+          </a>
+          <p class="small" style="margin-top:14px;max-width:22em">Agent 的可视化协同清单：谁在办、办到哪、卡在哪——一张桌面清单看清所有 AI。</p>
+          <p class="tiny" style="margin-top:16px">以 MIT 协议开源</p>
+        </div>
+        <div class="footer-col">
+          <h4>了解西窗</h4>
+          <a href="./#know">一分钟看懂</a>
+          <a href="./#features">协同清单</a>
+          <a href="./#agents">Agent 接入</a>
+          <a href="./#install">安装与升级</a>
+          <a href="./#faq">常见问题</a>
+        </div>
+        <div class="footer-col">
+          <h4>开始使用</h4>
+          <a href="./connect.html">接入指南 · connect</a>
+          <a href="./feedback.html">反馈与需求</a>
+          <a href="https://github.com/Stellmera/Docket" target="_blank" rel="noopener">GitHub 仓库 · Docket</a>
+          <a href="./llms.txt" title="给 AI 助手与搜索引擎的站点摘要">给 AI 的速览 llms.txt</a>
+          <a href="./sitemap.xml">站点地图 sitemap.xml</a>
+        </div>
+        <div class="footer-col">
+          <h4>旗下产品</h4>
+          <a href="https://signin.stellmera.com/">签到会 · 活动报名签到</a>
+          <a href="https://colonnade.stellmera.com/">回廊 · Colonnade</a>
+          <a href="./">西窗 · Docket</a>
+          <a href="https://stellmera.com/" target="_blank" rel="noopener">银海星遥 · StellMera</a>
+        </div>
+      </div>
+      <div class="brand-band">
+        <div class="bb-left">
+          <a class="lockup" href="https://stellmera.com/" target="_blank" rel="noopener">
+            <img src="./assets/brand/stellmera-wordmark-reverse.png" alt="银海星遥 StellMera" width="110" height="51">
+          </a>
+        </div>
+        <div class="bb-right">
+          <div class="bb-slogan">浩海铺银，一星遥明</div>
+          <div class="bb-sub">银海星遥旗下产品：<a href="https://signin.stellmera.com/">签到会</a> · <a href="https://colonnade.stellmera.com/">回廊 Colonnade</a> · <a href="./">西窗 Docket</a></div>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 北京银海星遥科技有限公司</span>
+        <span class="links">
+          <a href="./feedback.html">反馈与需求</a>
+          <a href="./connect.html">接入指南</a>
+          <a href="./feedback.html#privacy">隐私说明</a>
+          <a href="https://stellmera.com/#contact" target="_blank" rel="noopener">联系我们</a>
+          <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener">京ICP备2026092811号-1</a>
+          <span>MIT License</span>
+        </span>
+      </div>
+    </div>
+  </footer>
+  <script src="./assets/js/site.js"></script>
+  <script>
+  (function () {
+    var form = document.getElementById('feedbackForm');
+    var content = document.getElementById('fbContent');
+    var count = document.getElementById('fbCount');
+    var msg = document.getElementById('fbMsg');
+    var btn = document.getElementById('fbSubmit');
+    if (!form) return;
+    content.addEventListener('input', function () { count.textContent = String(content.value.length); });
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var text = content.value.trim();
+      msg.className = 'form-msg';
+      if (!text) { msg.textContent = '先写点内容再发送'; msg.classList.add('err'); content.focus(); return; }
+      if (text.length > 2000) { msg.textContent = '正文最多 2000 字'; msg.classList.add('err'); return; }
+      var payload = {
+        type: document.getElementById('fbType').value,
+        content: text,
+        app_version: 'web',
+        source: 'web',
+        ts: new Date().toISOString(),
+        website: document.getElementById('fbWebsite').value
+      };
+      var contact = document.getElementById('fbContact').value.trim();
+      if (contact) payload.contact = contact;
+      btn.disabled = true;
+      msg.textContent = '正在发送…';
+      fetch('/api/feedback', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      }).then(function (r) {
+        return r.json().then(function (data) { return { status: r.status, data: data }; });
+      }).then(function (res) {
+        btn.disabled = false;
+        if (res.status === 200 && res.data && res.data.ok) {
+          msg.className = 'form-msg ok';
+          msg.textContent = res.data.id ? ('已收到，编号 ' + res.data.id) : '已收到，感谢反馈';
+          content.value = ''; count.textContent = '0';
+          document.getElementById('fbContact').value = '';
+        } else if (res.status === 429) {
+          msg.className = 'form-msg err';
+          msg.textContent = '发送太频繁了，请一分钟后再试；也可以发邮件到 stellmera@qq.com';
+        } else {
+          msg.className = 'form-msg err';
+          msg.textContent = '发送失败，请稍后再试；也可以发邮件到 stellmera@qq.com';
+        }
+      }).catch(function () {
+        btn.disabled = false;
+        msg.className = 'form-msg err';
+        msg.textContent = '网络异常，没发出去；可以发邮件到 stellmera@qq.com';
+      });
+    });
+  })();
+  </script>
+</body>
+</html>
