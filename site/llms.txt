@@ -42,5 +42,5 @@
 
 ## 索引
 - 接入指南：__SITE__/connect.html
-- 反馈与需求：__SITE__/feedback.html
+- 反馈与需求：https://feedback.stellmera.com/
 - 完整说明：__SITE__/llms-full.txt
