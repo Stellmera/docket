@@ -64,13 +64,24 @@ private final class EditorCardView: NSView {
 
     /// 玻璃主题：与主卡片一致，用 hudWindow 材质 + 墨青罩层；浅色/深色用实色抬升面。
     var glassEnabled = false {
-        didSet { needsDisplay = true }
+        didSet {
+            needsDisplay = true
+            applyGlassStyle(to: self)
+        }
+    }
+
+    /// 玻璃主题下给所有内嵌字段容器换上略沉的玻璃字段底色，保证半透明面板上的输入区可读。
+    private func applyGlassStyle(to view: NSView) {
+        if let field = view as? InsetFieldView { field.glassStyle = glassEnabled }
+        view.subviews.forEach { applyGlassStyle(to: $0) }
     }
 
     override init(frame frameRect: NSRect) {
         super.init(frame: frameRect)
         wantsLayer = true
         layer?.cornerRadius = DocketTheme.cardRadius
+        // 与主卡片一致的苹果连续圆角（squircle）。
+        layer?.cornerCurve = .continuous
         layer?.masksToBounds = true
 
         material.translatesAutoresizingMaskIntoConstraints = false
@@ -108,12 +119,13 @@ private final class EditorCardView: NSView {
         layer?.borderWidth = 1
         let glass = glassEnabled && !DocketTheme.reduceTransparency
         if glass {
-            // 与主卡片玻璃主题同一配方：hudWindow 透后方 + 55% 墨青压住亮壁纸。
+            // 与主卡片完全一致的玻璃配方：hudWindow 透后方 + 轻墨青罩层（0.30）+ 同款高光描边。
+            // 表单可读性由各字段内嵌底色（surfaceInset）与文本区底色分层保证，不靠加重整块 tint。
             material.isHidden = false
             tintOverlay.isHidden = false
-            tintOverlay.layer?.backgroundColor = DocketTheme.glassTint.cgColor
+            tintOverlay.layer?.backgroundColor = DocketTheme.glassCardTint.cgColor
             layer?.backgroundColor = NSColor.clear.cgColor
-            layer?.borderColor = DocketTheme.glassBorder.cgColor
+            layer?.borderColor = DocketTheme.glassCardEdge.cgColor
         } else {
             material.isHidden = true
             tintOverlay.isHidden = true
@@ -136,6 +148,11 @@ private final class EditorCardView: NSView {
 
 /// 内嵌输入框容器：统一「surfaceInset 底 + 1px 描边 + fieldRadius 圆角」，随 appearance 自动切换主题。
 private final class InsetFieldView: NSView {
+    /// 位于玻璃主题编辑面板内（由 EditorCardView 统一下发）。
+    var glassStyle = false {
+        didSet { needsDisplay = true }
+    }
+
     override func viewDidChangeEffectiveAppearance() {
         super.viewDidChangeEffectiveAppearance()
         needsDisplay = true
@@ -145,8 +162,13 @@ private final class InsetFieldView: NSView {
     override func updateLayer() {
         layer?.cornerRadius = DocketTheme.fieldRadius
         layer?.borderWidth = 1
-        layer?.backgroundColor = DocketTheme.cg(DocketTheme.surfaceInset, appearance: effectiveAppearance)
-        layer?.borderColor = DocketTheme.cg(DocketTheme.border, appearance: effectiveAppearance)
+        if glassStyle {
+            layer?.backgroundColor = DocketTheme.glassFieldInset.cgColor
+            layer?.borderColor = DocketTheme.glassFieldBorder.cgColor
+        } else {
+            layer?.backgroundColor = DocketTheme.cg(DocketTheme.surfaceInset, appearance: effectiveAppearance)
+            layer?.borderColor = DocketTheme.cg(DocketTheme.border, appearance: effectiveAppearance)
+        }
     }
 }
 
@@ -394,6 +416,8 @@ final class TaskDetailPanelController: NSObject, NSTextViewDelegate, NSTextField
     private let previewText = NSTextField(wrappingLabelWithString: "")
     private let previewHint = NSTextField(labelWithString: "")
     private var previewTaskID: String?
+    /// 只读预览显示期间轮询鼠标是否仍在主卡内：西窗是桌面层面板，跨出窗口时 mouseExited 可能丢失。
+    private var previewOutsideTimer: Timer?
 
     private let editorPanel = DetailEditorPanel()
     private let editorCard = EditorCardView()
@@ -458,10 +482,17 @@ final class TaskDetailPanelController: NSObject, NSTextViewDelegate, NSTextField
                                                name: NSMenu.didBeginTrackingNotification, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(menuDidEndTracking(_:)),
                                                name: NSMenu.didEndTrackingNotification, object: nil)
+        // 西窗是 accessory + nonactivating 面板，切 App 时未必发 didResignActive；
+        // 用 workspace 的「其他 App 成为前台」通知兜底收起高 level 浮层。
+        NSWorkspace.shared.notificationCenter.addObserver(
+            self, selector: #selector(externalAppDidActivate(_:)),
+            name: NSWorkspace.didActivateApplicationNotification, object: nil)
     }
 
     deinit {
+        previewOutsideTimer?.invalidate()
         NotificationCenter.default.removeObserver(self)
+        NSWorkspace.shared.notificationCenter.removeObserver(self)
     }
 
     // MARK: Preview
@@ -550,11 +581,38 @@ final class TaskDetailPanelController: NSObject, NSTextViewDelegate, NSTextField
         }
         previewPanel.setFrame(NSRect(x: origin.x, y: origin.y, width: width, height: height), display: true)
         previewPanel.orderFrontRegardless()
+        startPreviewOutsideWatch()
     }
 
     func hidePreview() {
+        stopPreviewOutsideWatch()
         previewTaskID = nil
         previewPanel.orderOut(nil)
+    }
+
+    /// 不依赖鼠标退出事件的兜底：预览是不可交互的悬停层，鼠标移出主卡热区即收起。
+    private func startPreviewOutsideWatch() {
+        previewOutsideTimer?.invalidate()
+        let timer = Timer(timeInterval: 0.15, repeats: true) { [weak self] _ in
+            guard let self else { return }
+            guard self.previewPanel.isVisible, self.previewTaskID != nil else {
+                self.stopPreviewOutsideWatch()
+                return
+            }
+            guard let hostFrame = self.hostWindow?.frame else { return }
+            // 8pt 容差避免贴边/滚动条边缘抖动；预览本身不接收鼠标，移出主卡即视为挪开。
+            let zone = hostFrame.insetBy(dx: -8, dy: -8)
+            if !zone.contains(NSEvent.mouseLocation) {
+                self.hidePreview()
+            }
+        }
+        RunLoop.main.add(timer, forMode: .common)
+        previewOutsideTimer = timer
+    }
+
+    private func stopPreviewOutsideWatch() {
+        previewOutsideTimer?.invalidate()
+        previewOutsideTimer = nil
     }
 
     // MARK: Editor
@@ -962,6 +1020,17 @@ final class TaskDetailPanelController: NSObject, NSTextViewDelegate, NSTextField
         let appearance = theme.appearance
         editorPanel.appearance = appearance
         editorCard.glassEnabled = (theme == .glass)
+        // 大段文本/备注的滚动区不是 InsetFieldView，单独同步玻璃字段底色（其余字段由 EditorCardView 统一下发）。
+        let glass = theme == .glass
+        for scroll in [agentScroll, editorScroll, timelineScroll] {
+            if glass {
+                scroll.layer?.backgroundColor = DocketTheme.glassFieldInset.cgColor
+                scroll.layer?.borderColor = DocketTheme.glassFieldBorder.cgColor
+            } else {
+                scroll.layer?.backgroundColor = DocketTheme.cg(DocketTheme.surfaceInset, appearance: appearance)
+                scroll.layer?.borderColor = DocketTheme.cg(DocketTheme.border, appearance: appearance)
+            }
+        }
         datePopover.appearance = appearance
         timePopover.appearance = appearance
 
@@ -1111,6 +1180,18 @@ final class TaskDetailPanelController: NSObject, NSTextViewDelegate, NSTextField
 
     @objc private func menuDidBeginTracking(_ note: Notification) { isMenuTracking = true }
     @objc private func menuDidEndTracking(_ note: Notification) { isMenuTracking = false }
+
+    /// 用户切到其他 App：收起悬停预览与编辑浮层，避免高 level 面板压在别的窗口/全屏空间上。
+    @objc private func externalAppDidActivate(_ note: Notification) {
+        guard let app = note.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication,
+              app.processIdentifier != ProcessInfo.processInfo.processIdentifier else { return }
+        // 延迟到下一轮 runloop：避开切换瞬间菜单/日期 popover 拆除与文本提交的事件重入。
+        DispatchQueue.main.async { [weak self] in
+            guard let self else { return }
+            self.hidePreview()
+            if self.editingTaskID != nil { self.closeEditor() }
+        }
+    }
 
     /// 绑定主卡片窗口，监听其几何变化。重复绑定同一窗口不会重复注册。
     func attachHostWindow(_ window: NSWindow?) {

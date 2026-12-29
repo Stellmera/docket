@@ -1,11 +1,11 @@
 import Foundation
 import Darwin
 
-// dk mcp —— 西窗 Docket 的 stdio MCP 薄封装（1.3.0）。
+// dk mcp —— 西窗 Docket 的 stdio MCP 薄封装（1.4.0）。
 // 原则：stdout 只走 JSON-RPC 帧；所有业务调用复用同一个 dk 二进制与 --json 契约，
 // 不在 MCP 层复制状态机、proof 校验或数据库业务。
 
-let mcpServerVersion = "1.3.0"
+let mcpServerVersion = "1.4.0"
 let mcpServerName = "docket"
 
 private func stderrLine(_ text: String) {

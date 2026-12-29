@@ -665,7 +665,7 @@ final class SettingsWindowController: NSWindowController, NSTextViewDelegate, NS
         }
         let typeCode = Self.typeOptions[max(0, min(typePopup.indexOfSelectedItem, Self.typeOptions.count - 1))].code
         let contact = contactField.stringValue.trimmingCharacters(in: .whitespacesAndNewlines)
-        let appVersion = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.3.0"
+        let appVersion = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.4.0"
         let osVersion = ProcessInfo.processInfo.operatingSystemVersionString
 
         var payload: [String: Any] = [
@@ -762,7 +762,7 @@ final class SettingsWindowController: NSWindowController, NSTextViewDelegate, NS
 
     private func makeAboutPage() -> NSView {
         let page = NSView()
-        let short = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.3.0"
+        let short = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.4.0"
         let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "130"
 
         let title = NSTextField(labelWithString: "西窗 Docket")

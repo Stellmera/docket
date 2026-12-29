@@ -280,6 +280,9 @@ final class TaskRowView: NSView {
         translatesAutoresizingMaskIntoConstraints = false
         setup()
         configure(with: task, mode: mode, widthClass: widthClass)
+        NSWorkspace.shared.notificationCenter.addObserver(
+            self, selector: #selector(externalAppDidActivate(_:)),
+            name: NSWorkspace.didActivateApplicationNotification, object: nil)
     }
 
     required init?(coder: NSCoder) {
@@ -754,6 +757,17 @@ final class TaskRowView: NSView {
     }
 
     override func mouseExited(with event: NSEvent) {
+        handlePointerExit()
+    }
+
+    /// 切到其他 App 时鼠标退出事件可能被系统切换吞掉，用前台应用切换通知补一次退出复位。
+    @objc private func externalAppDidActivate(_ note: Notification) {
+        guard let app = note.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication,
+              app.processIdentifier != ProcessInfo.processInfo.processIdentifier else { return }
+        handlePointerExit()
+    }
+
+    private func handlePointerExit() {
         isHovering = false
         hoverView.setHovered(false)
         updateActionVisibility()
@@ -783,6 +797,7 @@ final class TaskRowView: NSView {
 
     deinit {
         hoverDetailTimer?.invalidate()
+        NSWorkspace.shared.notificationCenter.removeObserver(self)
     }
 
     // MARK: - 右键菜单

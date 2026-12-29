@@ -22,6 +22,11 @@ enum DocketTheme {
     static let surfaceRaised = dynamic(light: 0xFFFFFF, dark: 0x142A25)
     /// 内嵌面（输入框、悬停行）。
     static let surfaceInset = dynamic(light: 0x0F2621, lightAlpha: 0.05, dark: 0xEAF5F1, darkAlpha: 0.06)
+    /// 玻璃主题编辑面板内的字段/文本区底色：比深色 surfaceInset 略沉，给半透明面板上的输入区立出层次；
+    /// 只作用在字段容器上，不加深整块面板（面板仍与主卡同配方）。
+    static let glassFieldInset = solid(0x0A1F1B, alpha: 0.38)
+    /// 玻璃主题字段描边：比普通 border 略亮一档，透壁纸时仍能看清输入框边界。
+    static let glassFieldBorder = solid(0xFFFFFF, alpha: 0.14)
     /// 1px 描边（输入框、悬浮面）。
     static let border = dynamic(light: 0x0F2621, lightAlpha: 0.08, dark: 0xEAF5F1, darkAlpha: 0.09)
     /// 1px 分隔线。

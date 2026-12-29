@@ -346,7 +346,7 @@ dk — 西窗 Docket 命令行
         4 proof 校验失败；5 数据库忙；6 环境/依赖错误。
 """
 
-let dkVersion = "1.3.0"
+let dkVersion = "1.4.0"
 var docketMcpSuppressWrites = false
 if rawArgs.first == "--version" || rawArgs.first == "-v" || rawArgs.first == "version" {
     print("dk \(dkVersion)")

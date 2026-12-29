@@ -26,6 +26,98 @@ enum CardTheme: String, CaseIterable {
 }
 
 /// 卡片主体：顶部标题/日期/主题切换、排序与锁定工具条、可滚动任务列表、底部输入行、右下角缩放手柄。
+/// 鼠标移入列表才淡入纵向滚动条、移出淡出的 overlay 滚动视图。
+/// 强制 overlay 细条，避免系统「始终显示滚动条」偏好下常驻宽轨道。
+final class HoverScrollView: NSScrollView {
+    private var hoverTrackingArea: NSTrackingArea?
+    private var isHoveringList = false
+    private var boundsObserver: NSObjectProtocol?
+
+    override init(frame frameRect: NSRect) {
+        super.init(frame: frameRect)
+        configureHoverScroller()
+    }
+
+    required init?(coder: NSCoder) {
+        super.init(coder: coder)
+        configureHoverScroller()
+    }
+
+    private func configureHoverScroller() {
+        drawsBackground = false
+        borderType = .noBorder
+        hasVerticalScroller = true
+        scrollerStyle = .overlay
+        autohidesScrollers = false
+        contentView.postsBoundsChangedNotifications = true
+        verticalScroller?.alphaValue = 0
+
+        boundsObserver = NotificationCenter.default.addObserver(
+            forName: NSView.boundsDidChangeNotification,
+            object: contentView, queue: .main
+        ) { [weak self] _ in
+            // 惯性滚动时系统可能重新拉起 scroller 透明度；鼠标已移出时持续压回隐藏。
+            guard let self, !self.isHoveringList else { return }
+            self.verticalScroller?.alphaValue = 0
+        }
+    }
+
+    deinit {
+        if let boundsObserver { NotificationCenter.default.removeObserver(boundsObserver) }
+    }
+
+    override func updateTrackingAreas() {
+        super.updateTrackingAreas()
+        if let hoverTrackingArea { removeTrackingArea(hoverTrackingArea) }
+        let area = NSTrackingArea(
+            rect: bounds,
+            options: [.mouseEnteredAndExited, .activeAlways, .inVisibleRect],
+            owner: self, userInfo: nil
+        )
+        addTrackingArea(area)
+        hoverTrackingArea = area
+
+        // 跟踪区建立时鼠标可能已经停在列表内（不会补发 mouseEntered），按当前位置同步一次。
+        if let window {
+            let point = convert(window.mouseLocationOutsideOfEventStream, from: nil)
+            let inside = bounds.contains(point)
+            if inside != isHoveringList { setScrollerVisible(inside, animated: false) }
+        }
+    }
+
+    override func tile() {
+        super.tile()
+        // 布局或 scroller 重建后，移出状态下保持隐藏。
+        if !isHoveringList { verticalScroller?.alphaValue = 0 }
+    }
+
+    override func mouseEntered(with event: NSEvent) {
+        super.mouseEntered(with: event)
+        setScrollerVisible(true)
+    }
+
+    override func mouseExited(with event: NSEvent) {
+        super.mouseExited(with: event)
+        setScrollerVisible(false)
+    }
+
+    private func setScrollerVisible(_ visible: Bool, animated: Bool = true) {
+        isHoveringList = visible
+        let apply: () -> Void = { [weak self] in
+            self?.verticalScroller?.animator().alphaValue = visible ? 0.85 : 0
+        }
+        if animated {
+            NSAnimationContext.runAnimationGroup { ctx in
+                ctx.duration = visible ? 0.16 : 0.22
+                ctx.allowsImplicitAnimation = true
+                apply()
+            }
+        } else {
+            verticalScroller?.alphaValue = visible ? 0.85 : 0
+        }
+    }
+}
+
 final class CardViewController: NSViewController, NSTextFieldDelegate {
     private let viewModel: CardViewModel
 
@@ -54,7 +146,7 @@ final class CardViewController: NSViewController, NSTextFieldDelegate {
     private let inputField = NSTextField()
     private let composerHintLabel = NSTextField(wrappingLabelWithString: "")
     private let rowsStack = NSStackView()
-    private let scrollView = NSScrollView()
+    private let scrollView = HoverScrollView()
     private let listContainer = NSView()
     private let emptyStack = NSStackView()
     private let resizeHandle = ResizeHandleView()
@@ -404,8 +496,7 @@ final class CardViewController: NSViewController, NSTextFieldDelegate {
         scrollView.translatesAutoresizingMaskIntoConstraints = false
         scrollView.drawsBackground = false
         scrollView.borderType = .noBorder
-        scrollView.hasVerticalScroller = true
-        scrollView.autohidesScrollers = true
+        // 滚动条显隐与 overlay 样式由 HoverScrollView 统一管理（移入淡入、移出淡出）。
         scrollView.automaticallyAdjustsContentInsets = false
         scrollView.contentInsets = NSEdgeInsets(top: 6, left: 0, bottom: 6, right: 0)
 
@@ -431,8 +522,10 @@ final class CardViewController: NSViewController, NSTextFieldDelegate {
             documentView.widthAnchor.constraint(equalTo: clipView.widthAnchor),
 
             rowsStack.topAnchor.constraint(equalTo: documentView.topAnchor, constant: 6),
-            rowsStack.leadingAnchor.constraint(equalTo: documentView.leadingAnchor),
-            rowsStack.trailingAnchor.constraint(equalTo: documentView.trailingAnchor),
+            // 滚动条改为 overlay 后不再占布局宽度，左右各补 8pt 留白、保持对称，并避免卡片与滚动条重叠。
+            rowsStack.leadingAnchor.constraint(equalTo: documentView.leadingAnchor, constant: 8),
+            // 滚动条改为 overlay 后不再占布局宽度，右侧补 8pt 留白，避免卡片紧贴窗边并与滚动条重叠。
+            rowsStack.trailingAnchor.constraint(equalTo: documentView.trailingAnchor, constant: -8),
             rowsStack.bottomAnchor.constraint(equalTo: documentView.bottomAnchor, constant: -6),
         ])
 

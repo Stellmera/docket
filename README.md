@@ -4,7 +4,7 @@
 
 - 官网：<https://docket.stellmera.com/>
 - 仓库：<https://github.com/Stellmera/Docket>
-- 当前版本：**v1.3.0**（见 [CHANGELOG.md](CHANGELOG.md)）
+- 当前版本：**v1.4.0**（见 [CHANGELOG.md](CHANGELOG.md)）
 - 支持范围：任意可执行命令或支持 MCP 的桌面 Agent（已实测：豆包工作、Trae、千问办公、WorkBuddy、百度搭子 DuMate、小浣熊；Claude Code / Codex 已接通配置，其余陆续验证）
 - 联系：需求定制 / 商务合作 custom@stellmera.com ｜ 反馈收集 stellmera@qq.com
 - 许可：MIT · 零付费 · 无账号 · 无订阅 · 数据只在本机
@@ -34,7 +34,7 @@
 - **体验与智能（v1.3）**：`docket://add` 与状态栏「快速新建…」、一段话多条任务/标签/项目/依赖解析、任务模板（CLI + 卡片 `/模板id`）、等待回答超时提醒、通知进度节流聚合与免打扰时段、时间线筛选、状态栏角标。
 
 
-## 安装（v1.3.0）
+## 安装（v1.4.0）
 
 环境：macOS 13 及以上；Swift 工具链（Command Line Tools 即可，**无需完整 Xcode**）。路线为源码构建 + ad-hoc 签名，不需要付费 Apple Developer 账号，也不做公证。
 
