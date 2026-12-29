@@ -141,9 +141,12 @@ public enum QuickAddBatch {
                 if r.ok {
                     let (d, rec, mode, key) = apply(r)
                     dueAt = d; recRaw = rec; recMode = mode; occKey = key; warns = r.warnings
+                    var pieces: [String] = []
+                    if let rem = r.remainder, !rem.isEmpty { pieces.append(rem) }
                     let rest = parts.enumerated().filter { $0.offset != idx }.map { $0.element }.joined(separator: " ")
-                    if !rest.isEmpty { title = rest }
-                    else if let rem = r.remainder, !rem.isEmpty { title = rem }
+                    let restTrimmed = rest.trimmingCharacters(in: .whitespacesAndNewlines)
+                    if !restTrimmed.isEmpty { pieces.append(restTrimmed) }
+                    if !pieces.isEmpty { title = pieces.joined(separator: " ") }
                     parsed = true
                     break
                 }

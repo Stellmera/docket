@@ -10,10 +10,14 @@ enum DocketTheme {
 
     /// 画布（深色实底）；浅色 `#FCFCFC`，深色 `#0E211D`（深墨提亮）。
     static let canvas = dynamic(light: 0xFCFCFC, dark: 0x0E211D)
-    /// 玻璃罩层：叠在 `.hudWindow` 之上，压住亮壁纸并带品牌墨青感。
+    /// 玻璃罩层（密集编辑面板用，偏实以保证表单对比）：叠在 `.hudWindow` 之上，压住亮壁纸并带品牌墨青感。
     static let glassTint = solid(0x0A1F1B, alpha: 0.55)
     /// 玻璃主题 1px 描边。
     static let glassBorder = solid(0xFFFFFF, alpha: 0.10)
+    /// 主卡片玻璃罩层：比编辑面板轻，让系统 hudWindow 材质与壁纸虚化透出来，接近原生桌面小组件。
+    static let glassCardTint = solid(0x0A1F1B, alpha: 0.30)
+    /// 主卡片玻璃边缘描边：原生玻璃边缘有一圈更明确的高光。
+    static let glassCardEdge = solid(0xFFFFFF, alpha: 0.16)
     /// 悬浮面（Toast 等）。
     static let surfaceRaised = dynamic(light: 0xFFFFFF, dark: 0x142A25)
     /// 内嵌面（输入框、悬停行）。

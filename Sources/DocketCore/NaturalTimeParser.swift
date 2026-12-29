@@ -508,6 +508,28 @@ public struct NaturalTimeParser {
             p.monthDay = (mo, d)
             return
         }
+        // 裸「X号」（无月份，如「4号下午联系…」）：取最近的未来该日；
+        // 本月该日已过则进下月，目标月没有这一天（如 31 号遇小月）则继续向后找。
+        // 负向后缀排除「4号线 / 3号楼 / 2单元 / 502室 / 4号文件」等编号用法。
+        if let m = firstMatch("(\(numPattern))\\s*号(?!\\s*(?:线|楼|栋|单元|室|文件))", in: text),
+           let d = group(m, 1, text).flatMap(parseNumber), (1...31).contains(d) {
+            let todayStart = cal.startOfDay(for: now)
+            let ym = cal.dateComponents([.year, .month], from: todayStart)
+            if let firstOfMonth = cal.date(from: ym) {
+                for offset in 0..<12 {
+                    guard let monthDate = cal.date(byAdding: .month, value: offset, to: firstOfMonth) else { break }
+                    let mc = cal.dateComponents([.year, .month], from: monthDate)
+                    // makeDate 严格校验日是否存在（Calendar.date(from:) 会把超界日滚动到下月）。
+                    if let candidate = makeDate(year: mc.year!, month: mc.month!, day: d,
+                                                hour: 0, minute: 0, cal: cal),
+                       cal.startOfDay(for: candidate) >= todayStart {
+                        text = replaceNSRange(text, m.range)
+                        p.exactYMD = (mc.year!, mc.month!, d)
+                        return
+                    }
+                }
+            }
+        }
         // 下周X / 下星期X
         if let m = firstMatch("下(?:周|星期|礼拜)\\s*(\(weekdayChar))", in: text),
            let wd = group(m, 1, text).flatMap(parseWeekday) {

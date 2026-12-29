@@ -32,7 +32,7 @@
         <a href="./#agents">Agent 接入</a>
         <a href="./#install">安装</a>
         <a href="./connect.html">接入指南</a>
-        <a class="active" href="./feedback.html">反馈与需求</a>
+        <a class="active" href="https://feedback.stellmera.com/">反馈与需求</a>
         <a href="./#faq">FAQ</a>
       </nav>
       <a class="btn btn-hero-ghost btn-sm nav-cta" href="./#install">下载安装</a>
@@ -124,7 +124,7 @@
         <div class="footer-col">
           <h4>开始使用</h4>
           <a href="./connect.html">接入指南 · connect</a>
-          <a href="./feedback.html">反馈与需求</a>
+          <a href="https://feedback.stellmera.com/">反馈与需求</a>
           <a href="https://github.com/Stellmera/Docket" target="_blank" rel="noopener">GitHub 仓库 · Docket</a>
           <a href="./llms.txt" title="给 AI 助手与搜索引擎的站点摘要">给 AI 的速览 llms.txt</a>
           <a href="./sitemap.xml">站点地图 sitemap.xml</a>
@@ -151,9 +151,9 @@
       <div class="footer-bottom">
         <span>© 2026 北京银海星遥科技有限公司</span>
         <span class="links">
-          <a href="./feedback.html">反馈与需求</a>
+          <a href="https://feedback.stellmera.com/">反馈与需求</a>
           <a href="./connect.html">接入指南</a>
-          <a href="./feedback.html#privacy">隐私说明</a>
+          <a href="https://feedback.stellmera.com/#privacy">隐私说明</a>
           <a href="https://stellmera.com/#contact" target="_blank" rel="noopener">联系我们</a>
           <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener">京ICP备2026092811号-1</a>
           <span>MIT License</span>
@@ -182,6 +182,7 @@
         content: text,
         app_version: 'web',
         source: 'web',
+        product: 'docket',
         ts: new Date().toISOString(),
         website: document.getElementById('fbWebsite').value
       };
@@ -189,7 +190,7 @@
       if (contact) payload.contact = contact;
       btn.disabled = true;
       msg.textContent = '正在发送…';
-      fetch('/api/feedback', {
+      fetch('https://feedback.stellmera.com/api/feedback', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload)

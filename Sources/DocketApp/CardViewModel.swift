@@ -198,13 +198,14 @@ final class CardViewModel {
                     dueAt = d; recurrenceRaw = rec; recurrenceMode = mode; occurrenceKey = key
                     parsedWarnings = r.warnings
                     parsedDueLocal = r.dueLocal
+                    // 时间段剥离时间后的残文 + 其他段合并为标题（避免「下午处理X，找Y」只留「找Y」丢事项）。
+                    var titlePieces: [String] = []
+                    if let remainder = r.remainder, !remainder.isEmpty { titlePieces.append(remainder) }
                     let rest = parts.enumerated().filter { $0.offset != idx }.map { $0.element }.joined(separator: " ")
                     let restTitle = rest.trimmingCharacters(in: .whitespacesAndNewlines)
-                    if !restTitle.isEmpty {
-                        title = restTitle
-                    } else if let remainder = r.remainder, !remainder.isEmpty {
-                        // 整句粘在一起（无空格）：用时间短语之外剩下的文本做标题。
-                        title = remainder
+                    if !restTitle.isEmpty { titlePieces.append(restTitle) }
+                    if !titlePieces.isEmpty {
+                        title = titlePieces.joined(separator: " ")
                     } else {
                         title = template?.titlePrefix.map { working.hasPrefix($0) ? working : $0 + working } ?? working
                     }
@@ -403,6 +404,14 @@ final class CardViewModel {
 
     func setProject(id: String, project: String?) {
         do { _ = try store.setProject(id: id, project: project); reload() } catch { NSLog("Docket setProject: \(error.localizedDescription)") }
+    }
+
+    func setTitle(id: String, title: String) {
+        do { _ = try store.setTitle(id: id, title: title); reload() } catch { NSLog("Docket setTitle: \(error.localizedDescription)") }
+    }
+
+    func setDueAt(id: String, dueAt: Date?) {
+        do { _ = try store.setDueAt(id: id, dueAt: dueAt); reload() } catch { NSLog("Docket setDueAt: \(error.localizedDescription)") }
     }
 
     func setArchived(id: String, archived: Bool) {

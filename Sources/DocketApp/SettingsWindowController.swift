@@ -32,7 +32,7 @@ final class SettingsWindowController: NSWindowController, NSTextViewDelegate, NS
     private let sendButton = SettingsButton(title: "发送反馈", style: .primary)
     private let feedbackStatusLabel = NSTextField(wrappingLabelWithString: "")
 
-    private let feedbackEndpoint = URL(string: "https://docket.stellmera.com/api/feedback")!
+    private let feedbackEndpoint = URL(string: "https://feedback.stellmera.com/api/feedback")!
     private let detailMax = 2000
     private var copiedResetWork: DispatchWorkItem?
 
@@ -674,6 +674,7 @@ final class SettingsWindowController: NSWindowController, NSTextViewDelegate, NS
             "app_version": appVersion,
             "os_version": osVersion,
             "source": "app",
+            "product": "docket",
             "ts": ISO8601DateFormatter().string(from: Date()),
         ]
         if !contact.isEmpty { payload["contact"] = contact }

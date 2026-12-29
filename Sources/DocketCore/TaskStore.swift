@@ -1426,6 +1426,20 @@ public final class TaskStore {
         try stepDone(stmt)
     }
 
+    /// 直接改到期时间（具体时刻）；传 nil 表示清空到期时间。只改 due_at，不改状态。
+    @discardableResult
+    public func setDueAt(id: String, dueAt: Date?) throws -> DocketTask {
+        guard try task(id: id) != nil else { throw TaskStoreError.taskNotFound(id) }
+        let sql = "UPDATE tasks SET due_at = ?, updated_at = ? WHERE id = ?;"
+        let stmt = try prepare(sql)
+        defer { sqlite3_finalize(stmt) }
+        bind(stmt, index: 1, date: dueAt)
+        bind(stmt, index: 2, date: Date())
+        bind(stmt, index: 3, string: id)
+        try stepDone(stmt)
+        return try task(id: id)!
+    }
+
     /// 顺延：以“旧到期时间与当前时间中较晚者”为基准加增量，
     /// 已超时任务不会在过去的时间上继续累加。记录顺延次数与原到期时间。
     @discardableResult
@@ -2010,6 +2024,20 @@ public final class TaskStore {
         let stmt = try prepare("UPDATE tasks SET tags = ?, updated_at = ? WHERE id = ?;")
         defer { sqlite3_finalize(stmt) }
         bind(stmt, index: 1, string: Self.encodeStringList(clean))
+        bind(stmt, index: 2, date: Date())
+        bind(stmt, index: 3, string: id)
+        try stepDone(stmt)
+        return try task(id: id)!
+    }
+
+    @discardableResult
+    public func setTitle(id: String, title: String) throws -> DocketTask {
+        guard try task(id: id) != nil else { throw TaskStoreError.taskNotFound(id) }
+        let clean = title.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !clean.isEmpty else { throw TaskStoreError.invalidArgument("标题不能为空") }
+        let stmt = try prepare("UPDATE tasks SET title = ?, updated_at = ? WHERE id = ?;")
+        defer { sqlite3_finalize(stmt) }
+        bind(stmt, index: 1, string: clean)
         bind(stmt, index: 2, date: Date())
         bind(stmt, index: 3, string: id)
         try stepDone(stmt)

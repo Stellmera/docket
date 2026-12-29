@@ -230,6 +230,8 @@ final class TaskRowView: NSView {
     var onSetRecurrence: ((RecurrencePreset) -> Void)?
     /// v0.7：右键「查看任务详情…」打开可编辑详情框（参数：任务、行在屏幕上的矩形）。
     var onEditDetail: ((DocketTask, NSRect) -> Void)?
+    /// v1.3.x：单击行选中高亮。
+    var onSelect: ((DocketTask) -> Void)?
     /// v0.7：悬停标题 2 秒后在鼠标右下展开只读详情（参数：任务、鼠标屏幕坐标）。
     var onShowDetailPreview: ((DocketTask, NSPoint) -> Void)?
     var onHideDetailPreview: (() -> Void)?
@@ -238,18 +240,21 @@ final class TaskRowView: NSView {
     /// v1.0.1：待验收卡片的右键「验收通过 / 退回重做…」。
     var onAccept: ((DocketTask) -> Void)?
     var onReject: ((DocketTask) -> Void)?
-    // v1.2：项目 / 标签 / 归档
-    var onSetProject: ((DocketTask, String?) -> Void)?
-    var onSetTags: ((DocketTask, [String]) -> Void)?
+    // v1.2：归档
     var onArchive: ((DocketTask) -> Void)?
 
     private var task: DocketTask?
+    /// 供选中态判断的行任务 ID。
+    var taskID: String? { task?.id }
     private var mode: Mode = .active
     private var widthClass: CardWidthClass = .medium
     private var isHovering = false
 
     private let checkButton = NSButton()
+    private let selectedView = NSView()
+    private let selectedBar = NSView()
     private let hoverView = HoverBackgroundView()
+    var isSelected = false { didSet { updateSelected() } }
     private let titleLabel = NSTextField(labelWithString: "")
     private let dueLabel = NSTextField(labelWithString: "")
     private let detailLabel = NSTextField(labelWithString: "")
@@ -297,10 +302,32 @@ final class TaskRowView: NSView {
         checkButton.target = self
         checkButton.action = #selector(checkTapped)
 
-        // 悬停柔底（DESIGN.md §3.4）：8pt 圆角 surfaceInset，置于最底层
+        // 选中高亮（DESIGN.md 清单交互重构）：brandSoft 底 + 左 brand 竖条
+        selectedView.translatesAutoresizingMaskIntoConstraints = false
+        selectedView.wantsLayer = true
+        selectedView.layer?.cornerRadius = DocketTheme.chipRadius
+        selectedView.alphaValue = 0
+        selectedBar.translatesAutoresizingMaskIntoConstraints = false
+        selectedBar.wantsLayer = true
+        selectedBar.layer?.cornerRadius = 1.5
+        selectedBar.alphaValue = 0
+
+        // 悬停柔底（DESIGN.md §3.4）：8pt 圆角 surfaceInset
         hoverView.translatesAutoresizingMaskIntoConstraints = false
+
+        // 层序：底 = 选中底，中 = 悬停柔底，顶 = 左竖条
+        addSubview(selectedView)
         addSubview(hoverView)
+        addSubview(selectedBar)
         NSLayoutConstraint.activate([
+            selectedView.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 6),
+            selectedView.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -6),
+            selectedView.topAnchor.constraint(equalTo: topAnchor, constant: 1),
+            selectedView.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -1),
+            selectedBar.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 6),
+            selectedBar.topAnchor.constraint(equalTo: topAnchor, constant: 6),
+            selectedBar.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -6),
+            selectedBar.widthAnchor.constraint(equalToConstant: 3),
             hoverView.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 6),
             hoverView.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -6),
             hoverView.topAnchor.constraint(equalTo: topAnchor, constant: 1),
@@ -675,6 +702,40 @@ final class TaskRowView: NSView {
         trackingArea = area
     }
 
+    override func mouseDown(with event: NSEvent) {
+        guard let task else {
+            super.mouseDown(with: event)
+            return
+        }
+        if event.clickCount == 2 {
+            // 双击行 → 弹出任务详情（可编辑全字段）。
+            let rectInWindow = convert(bounds, to: nil)
+            let screenRect = window?.convertToScreen(rectInWindow) ?? .zero
+            onEditDetail?(task, screenRect)
+            return
+        }
+        // 单击 → 选中高亮。
+        onSelect?(task)
+        super.mouseDown(with: event)
+    }
+
+    private func updateSelected() {
+        let target: CGFloat = isSelected ? 1 : 0
+        selectedView.layer?.backgroundColor = DocketTheme.cg(DocketTheme.brandSoft, appearance: effectiveAppearance)
+        selectedBar.layer?.backgroundColor = DocketTheme.cg(DocketTheme.brand, appearance: effectiveAppearance)
+        if DocketTheme.reduceMotion {
+            selectedView.alphaValue = target
+            selectedBar.alphaValue = target
+        } else {
+            NSAnimationContext.runAnimationGroup { ctx in
+                ctx.duration = DocketTheme.Motion.quick
+                ctx.timingFunction = DocketTheme.Motion.easeOut
+                selectedView.animator().alphaValue = target
+                selectedBar.animator().alphaValue = target
+            }
+        }
+    }
+
     override func mouseEntered(with event: NSEvent) {
         isHovering = true
         hoverView.setHovered(true)
@@ -775,6 +836,12 @@ final class TaskRowView: NSView {
 
         let menu = NSMenu()
 
+        // v1.3.x：统一编辑入口（双击行或右键「编辑…」打开详情面板）。
+        let editItem = NSMenuItem(title: "编辑…", action: #selector(editDetailChosen), keyEquivalent: "")
+        editItem.target = self
+        menu.addItem(editItem)
+        menu.addItem(NSMenuItem.separator())
+
         // v1.0.1：待验收任务最先给「验收通过 / 退回重做…」。
         if task.status == .pendingReview {
             let acceptItem = NSMenuItem(title: "验收通过", action: #selector(acceptChosen), keyEquivalent: "")
@@ -839,13 +906,7 @@ final class TaskRowView: NSView {
         recurrenceItem.submenu = recurrenceMenu
         menu.addItem(recurrenceItem)
 
-        // v1.2：项目 / 标签 / 归档
-        let projItem = NSMenuItem(title: "设为项目…", action: #selector(projectChosen), keyEquivalent: "")
-        projItem.target = self
-        menu.addItem(projItem)
-        let tagsItem = NSMenuItem(title: "编辑标签…", action: #selector(tagsChosen), keyEquivalent: "")
-        tagsItem.target = self
-        menu.addItem(tagsItem)
+        // v1.2：归档
         let archiveItem = NSMenuItem(title: "归档任务", action: #selector(archiveChosen), keyEquivalent: "")
         archiveItem.target = self
         menu.addItem(archiveItem)
@@ -861,53 +922,7 @@ final class TaskRowView: NSView {
         replyItem.target = self
         menu.addItem(replyItem)
 
-        // v0.9.1：人手建单查看/编辑详细描述；Agent 写入的任务只读展示说明 + 下方人工补充备忘。
-        let detailItem = NSMenuItem(
-            title: task.hasAnyDetail ? "查看任务详情…" : (task.isAgentAuthored ? "添加我的补充…" : "添加详细描述…"),
-            action: #selector(editDetailChosen),
-            keyEquivalent: ""
-        )
-        detailItem.target = self
-        menu.addItem(detailItem)
-
         return menu
-    }
-
-    @objc private func projectChosen() {
-        guard let task else { return }
-        let alert = NSAlert()
-        alert.messageText = "设为项目 · \(task.title)"
-        alert.informativeText = "填项目名（留空表示不属于任何项目）。"
-        alert.addButton(withTitle: "保存")
-        alert.addButton(withTitle: "取消")
-        let field = NSTextField(frame: NSRect(x: 0, y: 0, width: 240, height: 24))
-        field.placeholderString = "项目名"
-        field.stringValue = task.project ?? ""
-        alert.accessoryView = field
-        alert.window.initialFirstResponder = field
-        NSApp.activate(ignoringOtherApps: true)
-        guard alert.runModal() == .alertFirstButtonReturn else { return }
-        let trimmed = field.stringValue.trimmingCharacters(in: .whitespacesAndNewlines)
-        onSetProject?(task, trimmed.isEmpty ? nil : trimmed)
-    }
-
-    @objc private func tagsChosen() {
-        guard let task else { return }
-        let alert = NSAlert()
-        alert.messageText = "编辑标签 · \(task.title)"
-        alert.informativeText = "多个标签用逗号或空格分隔，例如：运营,周报"
-        alert.addButton(withTitle: "保存")
-        alert.addButton(withTitle: "取消")
-        let field = NSTextField(frame: NSRect(x: 0, y: 0, width: 240, height: 24))
-        field.placeholderString = "标签"
-        field.stringValue = task.tags.joined(separator: ",")
-        alert.accessoryView = field
-        alert.window.initialFirstResponder = field
-        NSApp.activate(ignoringOtherApps: true)
-        guard alert.runModal() == .alertFirstButtonReturn else { return }
-        let tags = field.stringValue.components(separatedBy: CharacterSet(charactersIn: ",， #"))
-            .map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
-        onSetTags?(task, tags)
     }
 
     @objc private func archiveChosen() {

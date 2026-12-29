@@ -64,6 +64,8 @@ final class CardViewController: NSViewController, NSTextFieldDelegate {
     private let detailController = TaskDetailPanelController()
     private var refreshTimer: Timer?
     private var webhookTimer: Timer?
+    /// 输入区 notice 提示的自动消失定时器（错误提示除外）。
+    private var composerHintTimer: Timer?
     private var isFlushingWebhooks = false
     private var completedExpanded: Bool = UserDefaults.standard.bool(forKey: CardViewController.completedExpandedKey)
     private var showAllCompleted = false
@@ -89,10 +91,13 @@ final class CardViewController: NSViewController, NSTextFieldDelegate {
     override func loadView() {
         container.wantsLayer = true
         container.layer?.cornerRadius = DocketTheme.cardRadius
+        // 苹果连续圆角（squircle），比普通圆角更接近原生小组件。
+        container.layer?.cornerCurve = .continuous
         container.layer?.masksToBounds = true
 
         effectView.translatesAutoresizingMaskIntoConstraints = false
-        effectView.blendingMode = .withinWindow
+        // 必须 behindWindow 才能实时模糊窗口后的桌面壁纸；withinWindow 在透明无边框窗口内无内容可模糊。
+        effectView.blendingMode = .behindWindow
         effectView.state = .active
         container.addSubview(effectView)
 
@@ -131,6 +136,10 @@ final class CardViewController: NSViewController, NSTextFieldDelegate {
         }
         detailController.onSaveMemo = { [weak self] id, text in
             self?.viewModel.setMemo(id: id, text: text)
+        }
+        // v1.3.x：详情面板全字段保存。
+        detailController.onSaveFields = { [weak self] id, fields in
+            self?.applyFields(id: id, fields: fields)
         }
         // v1.0.3：详情面板内时间线（只读，按 task_events 顺序展示）。
         detailController.eventProvider = { [weak self] id in
@@ -227,6 +236,8 @@ final class CardViewController: NSViewController, NSTextFieldDelegate {
         super.viewDidAppear()
         // 此时 view.window 已稳定，按持久化锁定状态关闭背景拖动。
         applyLockState()
+        // 让详情面板感知主窗口移动/缩放，避免独立浮层脱离锚点。
+        detailController.attachHostWindow(view.window)
     }
 
     // MARK: - Theme
@@ -248,9 +259,9 @@ final class CardViewController: NSViewController, NSTextFieldDelegate {
                 effectView.isHidden = false
                 effectView.material = .hudWindow
                 glassOverlay.isHidden = false
-                glassOverlay.layer?.backgroundColor = DocketTheme.glassTint.cgColor
+                glassOverlay.layer?.backgroundColor = DocketTheme.glassCardTint.cgColor
                 container.layer?.backgroundColor = NSColor.clear.cgColor
-                container.layer?.borderColor = DocketTheme.glassBorder.cgColor
+                container.layer?.borderColor = DocketTheme.glassCardEdge.cgColor
             }
         case .light:
             effectView.isHidden = true
@@ -316,7 +327,7 @@ final class CardViewController: NSViewController, NSTextFieldDelegate {
         let headerSpacer = NSView()
         headerSpacer.setContentHuggingPriority(.defaultLow, for: .horizontal)
         headerSpacer.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
-        let header = NSStackView(views: [brandMarkView, titleLabel, headerSpacer, themeControl])
+        let header = NSStackView(views: [brandMarkView, titleLabel, headerSpacer, searchField, themeControl])
         header.orientation = .horizontal
         header.alignment = .centerY
         header.spacing = 8
@@ -378,7 +389,7 @@ final class CardViewController: NSViewController, NSTextFieldDelegate {
         templatePopup.action = #selector(templateChosen)
         refreshTemplateMenu()
 
-        let toolbar = NSStackView(views: [subtitleLabel, toolbarSpacer, searchField, templatePopup, sortControl, pinButton])
+        let toolbar = NSStackView(views: [subtitleLabel, toolbarSpacer, templatePopup, sortControl, pinButton])
         toolbar.orientation = .horizontal
         toolbar.alignment = .centerY
         toolbar.spacing = 8
@@ -669,19 +680,14 @@ final class CardViewController: NSViewController, NSTextFieldDelegate {
             row.onReply = { [weak self] task in
                 self?.promptReply(for: task)
             }
+            row.onSelect = { [weak self] task in
+                self?.selectRow(task.id)
+            }
             row.onAccept = { [weak self] task in
                 self?.confirmAccept(task)
             }
             row.onReject = { [weak self] task in
                 self?.promptReject(for: task)
-            }
-            row.onSetProject = { [weak self] task, project in
-                self?.viewModel.setProject(id: task.id, project: project)
-                self?.showToast(project == nil ? "已清空项目" : "已归入项目：\(project ?? "")")
-            }
-            row.onSetTags = { [weak self] task, tags in
-                self?.viewModel.setTags(id: task.id, tags: tags)
-                self?.showToast(tags.isEmpty ? "已清空标签" : "已更新标签")
             }
             row.onArchive = { [weak self] task in
                 self?.viewModel.setArchived(id: task.id, archived: true)
@@ -869,6 +875,33 @@ final class CardViewController: NSViewController, NSTextFieldDelegate {
     }
 
     /// v0.9.2：卡片回一句（写 task_events kind=comment；不改任务状态，不发给 Agent）。
+    /// v1.3.x：单击选中高亮（单选）。
+    private var selectedTaskID: String?
+    private func selectRow(_ id: String) {
+        selectedTaskID = id
+        for v in rowsStack.arrangedSubviews {
+            if let r = v as? TaskRowView {
+                r.isSelected = (r.taskID == id)
+            }
+        }
+    }
+
+    /// v1.3.x：详情面板全字段保存（标题/时间/循环/优先级/标签/项目）。
+    private func applyFields(id: String, fields: TaskEditFields) {
+        let title = fields.title
+        if !title.isEmpty {
+            viewModel.setTitle(id: id, title: title)
+        }
+        viewModel.setDueAt(id: id, dueAt: fields.dueAt)
+        // 循环依赖到期日；先设时间再设循环。
+        let preset = fields.dueAt == nil ? .none : fields.recurrence
+        _ = viewModel.setRecurrence(id: id, preset: preset)
+        viewModel.setPriority(id: id, priority: fields.priority)
+        viewModel.setTags(id: id, tags: fields.tags)
+        viewModel.setProject(id: id, project: fields.project)
+        // 字段即时保存（静默）；卡片随 reload 实时刷新，不再逐次弹 toast。
+    }
+
     private func promptReply(for task: DocketTask) {
         let alert = NSAlert()
         alert.messageText = "回一句 · \(task.title)"
@@ -961,9 +994,18 @@ final class CardViewController: NSViewController, NSTextFieldDelegate {
         composerHintLabel.stringValue = text
         composerHintLabel.textColor = isError ? DocketTheme.p0 : DocketTheme.p1
         composerHintLabel.isHidden = false
+        composerHintTimer?.invalidate()
+        // 非错误 notice（默认时间/顺延等）数秒后自动消失，避免单次发布后一直停留。
+        if !isError {
+            composerHintTimer = Timer.scheduledTimer(withTimeInterval: 4.5, repeats: false) { [weak self] _ in
+                self?.hideComposerHint()
+            }
+        }
     }
 
     private func hideComposerHint() {
+        composerHintTimer?.invalidate()
+        composerHintTimer = nil
         composerHintLabel.isHidden = true
         composerHintLabel.stringValue = ""
     }
