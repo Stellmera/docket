@@ -4,7 +4,7 @@
 
 官网：__SITE__/
 仓库：https://github.com/Stellmera/Docket
-状态：v1.3.0（2026-12-28）；「Agent 的可视化协同清单」定位上线，到点必达最小闭环、等人回答（waiting_human）、任务详情双层（Agent 写入只读 + 人工本机备忘）、验收关与卡片回一句（task_events 事件回显）、出站 webhook（task.completed / task.failed / task.waiting_human）、Claim 租约回池、人侧验收关（按任务开启）、唤醒适配器（受控本地模板，默认关闭）、Timeline 时间线（只读）、依赖/标签/项目/归档、搜索与批量、备份恢复导入导出、doctor 体检、模板、等待超时、摘要与客户端差异化提示词（v1.1–v1.3）已实现（各客户端实测进度以仓库/官网回执为准）。
+状态：v1.4.0（2026-12-30）；「Agent 的可视化协同清单」定位上线，到点必达最小闭环、等人回答（waiting_human）、任务详情双层（Agent 写入只读 + 人工本机备忘）、验收关与卡片回一句（task_events 事件回显）、出站 webhook（task.completed / task.failed / task.waiting_human）、Claim 租约回池、人侧验收关（按任务开启）、唤醒适配器（受控本地模板，默认关闭）、Timeline 时间线（只读）、依赖/标签/项目/归档、搜索与批量、备份恢复导入导出、doctor 体检、模板、等待超时、摘要与客户端差异化提示词（v1.1–v1.3）、v1.4.0 桌面交互与视觉打磨（解析修正、自绘月历、数字时分选择、玻璃主题对齐、滚动条交互）已实现（各客户端实测进度以仓库/官网回执为准）。
 许可：MIT（© 2026 银海星遥 Stellmera）｜系统：macOS｜数据：默认本机 SQLite，无账号、无云同步。
 
 ## 一分钟看懂
