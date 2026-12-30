@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>西窗Docket｜Agent 的可视化协同清单</title>
-  <meta name="description" content="谁在办、办到哪、卡在哪——一张桌面清单看清所有 AI。复制一段提示词即可接入，任务带署名、完成带凭证。本机优先，无需账号。">
+  <meta name="description" content="谁在办、办到哪、卡在哪——一张桌面清单看清所有 AI Agent。一段提示词接入，任务带署名、完成带凭证，本机运行无需账号。">
   <meta name="keywords" content="Agent 协同清单,AI 任务面板,本机 Agent 任务总线,西窗 Docket">
   <meta name="theme-color" content="#064D3F">
   <link rel="canonical" href="__SITE__/">
@@ -14,7 +14,7 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="西窗 Docket">
   <meta property="og:title" content="西窗Docket｜Agent 的可视化协同清单">
-  <meta property="og:description" content="谁在办、办到哪、卡在哪——一张桌面清单看清所有 AI。复制一段提示词即可接入，任务带署名、完成带凭证。">
+  <meta property="og:description" content="谁在办、办到哪、卡在哪——一张桌面清单看清所有 AI Agent。一段提示词接入，任务带署名、完成带凭证，本机运行无需账号。">
   <meta property="og:url" content="__SITE__/">
   <meta property="og:image" content="__SITE__/assets/og.png">
   <meta property="og:image:width" content="1200">
@@ -22,7 +22,7 @@
   <meta property="og:locale" content="zh_CN">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="西窗Docket｜Agent 的可视化协同清单">
-  <meta name="twitter:description" content="谁在办、办到哪、卡在哪——一张桌面清单看清所有 AI。复制一段提示词即可接入，任务带署名、完成带凭证。">
+  <meta name="twitter:description" content="谁在办、办到哪、卡在哪——一张桌面清单看清所有 AI Agent。一段提示词接入，任务带署名、完成带凭证，本机运行无需账号。">
   <meta name="twitter:image" content="__SITE__/assets/og.png">
   <script type="application/ld+json">
   {
@@ -82,25 +82,81 @@
         <div>
           <p class="eyebrow">西窗 Docket · Agent 的可视化协同清单</p>
           <h1>你的 AI 伙伴不止一个，<br>它们的任务<br>该在一张清单上。</h1>
-          <p class="lead">西窗是 <strong>Agent 的可视化协同清单</strong>：谁在办、办到哪、卡在哪——一张桌面清单看清所有 Agent。把散落在各家 AI 手里的定时任务，收进你桌面上的同一张清单。</p>
+          <p class="lead">西窗是 <strong>Agent 的可视化协同清单</strong>：谁在办、办到哪、卡在哪，一屏看清。散落在各个 AI 手里的定时任务，收进同一张桌面清单。</p>
           <div class="hero-actions">
             <a class="btn btn-hero-primary" href="./connect.html">复制接入提示词</a>
             <a class="btn btn-hero-ghost" href="#features">看它长什么样</a>
           </div>
-          <p class="hero-hint">不是又一个待办清单，而是本机 Agent 的协同清单与任务总线：统一入口、统一署名、统一进度与验收。不上云、不注册账号、任务只在本机。</p>
+          <p class="hero-hint">本机 Agent 的协同清单与任务总线：统一入口、署名、进度与验收；不上云、不注册账号。</p>
           <ul class="chips" aria-label="产品特征">
-            <li>统一署名 · 可追溯</li>
-            <li>统一进度与凭证验收</li>
+            <li>署名可追溯</li>
+            <li>进度与凭证验收</li>
             <li>一段提示词接入</li>
-            <li>本机优先 · 无需账号</li>
+            <li>本机运行 · 无需账号</li>
           </ul>
         </div>
-        <div class="hero-visual" aria-label="西窗真实运行截图">
-          <div class="hero-shots-v81">
-            <img src="./assets/shots/agent-card-light.png" alt="西窗 Docket 浅色任务卡：带署名与到期时间的 Agent 任务" width="680" height="1040">
-            <img src="./assets/shots/agent-card-dark-wide.png" alt="西窗 Docket 深色宽档任务卡：Agent 回报进度与凭证" width="1040" height="880">
+        <div class="hero-visual" aria-label="西窗 Docket 界面示意：玻璃主题任务列表、深色主题编辑面板与浅色主题任务态">
+          <div class="hero-stage">
+            <div class="stage-blob" aria-hidden="true"></div>
+
+            <!-- 浅色 · 任务态 -->
+            <div class="stack-slot slot-light">
+              <div class="mw mw-light">
+                <div class="mw-head">
+                  <span class="mw-logo" aria-hidden="true"><svg viewBox="0 0 64 64"><rect width="64" height="64" rx="18" fill="#0B7A63"/><path d="M17.9 17.4 L46.1 20.7 L46.1 43.3 L17.9 46.6 Z M22.4 22.0 L41.6 25.3 L41.6 38.7 L22.4 42.0 Z" fill="#FFFFFF" fill-rule="evenodd"/><path d="M30.2 22.2 L33.8 22.9 L33.8 41.1 L30.2 41.7 Z" fill="#FFFFFF"/><rect x="21.14" y="30.17" width="21.72" height="3.66" fill="#FFFFFF"/></svg></span>
+                  <span class="mw-name">西窗</span>
+                  <span class="mw-seg"><i>玻璃</i><i class="on">浅色</i><i>深色</i></span>
+                </div>
+                <div class="mw-sub"><span>12月30日 星期三</span><span class="mw-sort"><i class="on">到期</i><i>优先级</i></span></div>
+                <div class="mw-focus">
+                  <div class="focus-title"><span class="mw-ring running"></span><b>给 agent 派发：整理用户反馈里提到的长文本样例</b></div>
+                  <div class="focus-meta"><span class="is-brand">执行中 · @trae</span><span>明天 10:30</span></div>
+                  <div class="focus-bar"><i></i></div>
+                  <div class="focus-note">自报 40% · 已收集 12 条，正在归类</div>
+                </div>
+                <div class="mw-input">添加任务，如：明天下午 3 点开会</div>
+              </div>
+            </div>
+
+            <!-- 深色 · 编辑 -->
+            <div class="stack-slot slot-dark">
+              <div class="mw mw-dark">
+                <div class="mw-panel-head"><b>任务详情</b><span class="mw-x">×</span></div>
+                <div class="mw-panel-body">
+                  <div class="mw-field"><label>标题</label><div class="mw-box">整理用户反馈里提到的长文本样例</div></div>
+                  <div class="mw-row">
+                    <div class="mw-field"><label>到期</label><div class="mw-box mw-box-inline"><span>12月31日</span><span class="time-pill">10:30</span></div></div>
+                    <div class="mw-field"><label>优先级</label><div class="mw-box">P1 · 重要</div></div>
+                  </div>
+                  <div class="mw-field"><label>标签</label><div class="mw-box">#用户反馈</div></div>
+                  <div class="mw-field"><label>备注</label><div class="mw-area">先抽样 30 条长文本，归类后给出回收清单。<span class="mw-caret"></span></div></div>
+                  <div class="mw-actions"><span class="mw-btn">取消</span><span class="mw-btn mw-btn-primary">保存</span></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 玻璃 · 列表 -->
+            <div class="stack-slot slot-glass">
+              <div class="mw mw-glass">
+                <div class="mw-head">
+                  <span class="mw-logo" aria-hidden="true"><svg viewBox="0 0 64 64"><rect width="64" height="64" rx="18" fill="#0B7A63"/><path d="M17.9 17.4 L46.1 20.7 L46.1 43.3 L17.9 46.6 Z M22.4 22.0 L41.6 25.3 L41.6 38.7 L22.4 42.0 Z" fill="#FFFFFF" fill-rule="evenodd"/><path d="M30.2 22.2 L33.8 22.9 L33.8 41.1 L30.2 41.7 Z" fill="#FFFFFF"/><rect x="21.14" y="30.17" width="21.72" height="3.66" fill="#FFFFFF"/></svg></span>
+                  <span class="mw-name">西窗</span>
+                  <span class="mw-search">搜索</span>
+                  <span class="mw-seg"><i class="on">玻璃</i><i>浅色</i><i>深色</i></span>
+                </div>
+                <div class="mw-sub"><span>12月30日 星期三 · 5 项待办</span><span class="mw-sort"><i class="on">到期</i><i>优先级</i></span></div>
+                <ul class="mw-tasks">
+                  <li><span class="mw-ring p1"></span><div><b>和设计师确认首页改版稿并同步前端</b><em class="is-p1">11 分钟后 · 今天 18:10</em></div></li>
+                  <li><span class="mw-ring p0"></span><div><b>提交季度复盘给运营中心</b><em>今天 19:58</em></div></li>
+                  <li><span class="mw-ring running"></span><div><b>给 agent 派发：整理用户反馈里提到的长文本样例</b><em class="is-brand">执行中 · @trae · 明天 10:30</em><small>自报 40% · 已收集 12 条，正在归类</small></div></li>
+                  <li><span class="mw-ring"></span><div><b>预约体检</b><em>1月2日 10:30</em></div></li>
+                </ul>
+                <div class="mw-input">添加任务，如：明天下午 3 点开会</div>
+              </div>
+            </div>
+
+            <span class="hero-note"><b>玻璃 · 列表　深色 · 编辑　浅色 · 任务态</b>　界面示意</span>
           </div>
-          <span class="hero-note"><b>真实界面截图</b> · 带署名的 Agent 协同清单</span>
         </div>
       </div>
     </section>
@@ -116,28 +172,28 @@
             <span class="num" aria-hidden="true">01</span>
             <div>
               <h3>它是什么</h3>
-              <p>西窗是 Agent 的可视化协同清单：谁在办、办到哪、卡在哪，一张桌面清单看清所有 Agent。统一入口、统一署名、统一进度与验收；不上云、不注册账号、任务只在本机。</p>
+              <p>Agent 的可视化协同清单：一屏看清谁在办、办到哪、卡在哪。统一入口、署名、进度与验收，数据只在本机。</p>
             </div>
           </div>
           <div class="understand-item reveal">
             <span class="num" aria-hidden="true">02</span>
             <div>
               <h3>你能得到什么</h3>
-              <p>把散落在各家 AI Agent 手里的定时任务，收进你桌面上的同一张清单。对任意已接入的 AI 说「明天上午 10 点检查…」，卡片上立刻出现 <code>@名字 · 时间</code>；完成必须带凭证，你只需要看和验收。</p>
+              <p>各个 AI 的定时任务收进同一张清单。对已接入的 AI 说「明天上午 10 点检查…」，卡片上立即出现 <code>@署名 · 时间</code>；完成须附凭证，由你验收。</p>
             </div>
           </div>
           <div class="understand-item reveal">
             <span class="num" aria-hidden="true">03</span>
             <div>
               <h3>要花多少钱</h3>
-              <p>免费开源。MIT 许可证，无订阅、无账号、无内购；数据默认存在本机。支持 Codex、GPT 桌面、Hermes 桌面、WorkBuddy、豆包工作、千问办公、Trae、Claude、Cursor、百度搭子、小浣熊等桌面 Agent。</p>
+              <p>开源免费，MIT 协议；无订阅、无账号、无内购，数据存本机。</p>
             </div>
           </div>
           <div class="understand-item reveal">
             <span class="num" aria-hidden="true">04</span>
             <div>
               <h3>怎么开始</h3>
-              <p>打开西窗 → 设置… → Agent 接入 → 填署名 → 复制接入提示词，丢给任意能执行本机命令或支持 MCP 的桌面 Agent。它会自己跑 <code>dk connect --auto --write</code>，把规则写进用户级长期记忆。详见 <a href="./connect.html">接入指南</a>。</p>
+              <p>打开西窗 → 设置 → Agent 接入，填写署名并复制提示词，发给能执行本机命令或支持 MCP 的桌面 Agent。它会自动配置并写入规则。详见 <a href="./connect.html">接入指南</a>。</p>
             </div>
           </div>
         </div>
@@ -148,65 +204,50 @@
       <div class="wrap">
         <div class="section-head reveal">
           <p class="kicker">02 / 核心能力</p>
-          <h2>它是 Agent 的可视化协同清单。</h2>
-          <p class="lead">别人把 AI 当工具，西窗把 AI 伙伴排成一张看得见的清单：谁在办、办到哪、卡在哪、结果是什么。当前版本 v1.4.0。</p>
+          <h2>看得见的协同清单。</h2>
+          <p class="lead">分散的任务归到一张清单：谁在办、办到哪、凭什么算完成。</p>
         </div>
-        <div class="cards">
-          <article class="card reveal">
-            <div class="card-top">
-              <h3>看得见谁在办</h3>
-              <span class="badge badge-live">v1.0.0 · 已实现</span>
-            </div>
-            <p>每张卡都带具体署名——<code>@trae</code>、<code>@千问worker</code>、<code>@dumate</code>，不是泛称 agent。接入时每个 Agent 自己注册名字，卡片上永远知道是谁领的活。</p>
-            <code class="code-inline">@千问worker · 12月31日 10:30 · 去热爱会议室收拾样品</code>
-            <p class="note">先建单、后补充：缺链接缺细节也先上清单，待补项写进指令，不让任务散在聊天记录里。</p>
+        <div class="cap-grid">
+          <article class="cap-card reveal">
+            <span class="cap-num">01</span>
+            <h3>看得见谁在办</h3>
+            <p>每张卡标注执行 Agent 的署名，接入即注册；谁领的活、结果如何，均可追溯。</p>
+            <code class="code-inline cap-example">@trae · 执行中 · 明天 10:30</code>
           </article>
 
-          <article class="card reveal">
-            <div class="card-top">
-              <h3>看得见办到哪</h3>
-              <span class="badge badge-live">已实现</span>
-            </div>
-            <p>Agent 回报进度写成一句人话：「自报 40% · 已收集 12 条，正在归类」。待办卡片直接亮出给 Agent 的指令（<code>指令：…</code>），不用点开找上下文。</p>
-            <code class="code-inline">dk progress &lt;id&gt; --agent @自己 --note "已整理初稿" --pct 60</code>
-            <p class="note">到点由卡片高亮与本机系统通知提醒；agent 任务到点未唤醒会标「⚠ 未唤醒」并兜底通知，原生定时可用 <code>dk native-bind</code> 回写；<code>dk due --json</code> 给外部调度器拉取。</p>
-            <p class="note">出站 webhook（v1.0.0）：在 <code>webhooks.json</code> 配好 URL 后，任务完成、失败、等人回答会异步通知你的服务（3 秒超时、失败重试 2 次，不阻塞任务）。</p>
-            <p class="note">Claim 租约（v1.0.0）：认领默认带 30 分钟租约，报进度或 <code>dk renew</code> 自动续租；到期未续租自动回池回待认领并发通知，任务不会卡在失联的 Agent 手里。</p>
+          <article class="cap-card reveal">
+            <span class="cap-num">02</span>
+            <h3>看得见办到哪</h3>
+            <p>Agent 一句话回报进度，卡片显示阶段与百分比；到点提醒，逾期标红，未响应标明「未唤醒」。</p>
+            <code class="code-inline cap-example">自报 40% · 已收集 12 条，正在归类</code>
           </article>
 
-          <article class="card reveal">
-            <div class="card-top">
-              <h3>看得见结果</h3>
-              <span class="badge badge-live">v1.0.0 · 已实现</span>
-            </div>
-            <p>完成必须带凭证（<code>proof</code>：文件:行或报告路径），不存在的文件路径会被拒绝。你在卡上看到产出，决定验收或退回。</p>
-            <code class="code-inline">dk done &lt;id&gt; --agent @自己 --proof /绝对路径/结果.md</code>
-            <p class="note">卡在需要人拍板就标「等人回答」并置顶通知，回答后回到执行中；验收可带备注通过（<code>dk accept</code>）或退回重办（<code>dk reject</code>），卡片右键「回一句…」留补充记录；Agent 写入的说明只读展示，人的补充仅本机备忘、不传给 Agent。</p>
-            <p class="note">Timeline 时间线（v1.3.0）：任务详情面板里有一条只读时间线——建单、绑定、唤醒、认领、进度、回答、回一句、验收、退回、租约回池、完成/失败全程按时间落盘，刷新不丢；窄卡只保留最近一条单行摘要。</p>
-            <p class="note">唤醒适配器（v1.0.2，默认关闭）：本地白名单模板 + 终端确认指纹批准后，才对本机已注册 Agent 的到期任务执行受控命令；prompt 不拼命令，只传任务编号与本地指针文件，执行日志留痕不泄密。没有实测过外部注入入口的客户端不配置、不拉起。</p>
-            <p class="note">人侧验收关（v1.0.1）：指定任务加 <code>--review</code> 后，Agent 提交停在「待验收」，卡片置顶并通知；你右键选「验收通过」或「退回重做…」，通过才真正完成并触发循环下期与 webhook。</p>
+          <article class="cap-card reveal">
+            <span class="cap-num">03</span>
+            <h3>看得见结果与凭证</h3>
+            <p>完成须附真实文件凭证，路径不存在会被拒绝；可验收通过或退回重办，全过程写入时间线。</p>
+            <code class="code-inline cap-example">dk done &lt;id&gt; --proof /绝对路径/结果.md</code>
           </article>
 
-          <article class="card reveal">
-            <div class="card-top">
-              <h3>2.0 之前的能力演进（v1.1–v1.4）</h3>
-              <span class="badge badge-live">v1.4.0 · 已实现</span>
-            </div>
-            <p>接入更稳：<code>dk doctor</code> 一键体检、MCP 配置干跑预览与回滚、<code>dk backup/restore</code> 与 <code>dk export/import</code>（导出不含人工备忘与密钥）、<code>dk wake-test</code> 干跑唤醒模板。</p>
-            <p>协作更顺：任务前置依赖与成环检测、标签/项目/归档、卡片搜索与按项目分组、<code>dk batch</code> 批量操作、<code>dk digest</code> 日/周摘要、webhook 新增生命周期事件与飞书/钉钉推送预设。</p>
-            <p>体验更轻：状态栏快速新建与角标、一段话拆多条任务/标签/项目/依赖、任务模板（<code>/模板id</code>）、等人回答超时提醒、通知进度聚合与免打扰时段、时间线筛选；设置页可按客户端类型生成差异化接入提示词。</p>
-            <p>桌面打磨（v1.4.0）：复合句标题与裸「X号」跨月解析修正、个人录入标题可直接编辑；详情浮层改自绘月历与时钟表盘 + 数字时分双向同步、跟随主窗口、切走自动收起；编辑浮层与主卡统一玻璃配方，主列表滚动条移入淡入。</p>
-            <p class="note">数据库自动迁移到 schema v4；v1.0.x 的任务与配置原样保留。</p>
+          <article class="cap-card reveal">
+            <span class="cap-num">04</span>
+            <h3>一句话建成任务</h3>
+            <p>支持自然语言时间、循环、标签与项目；一段话可拆成多条任务，缺细节也能先建再补。</p>
+            <code class="code-inline cap-example">明天下午 3 点检查周报 · 每周一 10:00 例会</code>
           </article>
 
-          <article class="card reveal">
-            <div class="card-top">
-              <h3>接入做轻：一段提示词</h3>
-              <span class="badge badge-live">v1.0.0 · 已实现</span>
-            </div>
-            <p>复制设置页的接入提示词丢给 AI：它会自己执行 <code>dk connect --agent @自己 --auto --write</code>——识别自己的客户端、注册署名、把规则写进用户级长期记忆，新会话不用再贴。</p>
-            <code class="code-inline">dk connect --agent @你的名字 --auto --write --json</code>
-            <p class="note">支持 Codex、GPT 桌面、Hermes 桌面、WorkBuddy、豆包工作、千问办公、Trae、Claude、Cursor、百度搭子、小浣熊等桌面 Agent；详见 <a href="./connect.html">接入指南</a>。</p>
+          <article class="cap-card reveal">
+            <span class="cap-num">05</span>
+            <h3>一段提示词接入</h3>
+            <p>复制设置页的接入提示词发给 Agent，自动注册署名、配置 MCP，并把规则写入长期记忆，新会话无需重复交代。</p>
+            <code class="code-inline cap-example">dk connect --agent @你的名字 --auto --write --json</code>
+          </article>
+
+          <article class="cap-card reveal">
+            <span class="cap-num">06</span>
+            <h3>本机数据，开源免费</h3>
+            <p>MIT 协议开源；无账号、无订阅、无内购。任务数据存本机 SQLite，可备份、恢复与导出。</p>
+            <code class="code-inline cap-example">~/Library/Application Support/Docket/tasks.db</code>
           </article>
         </div>
       </div>
@@ -217,41 +258,33 @@
         <div class="section-head reveal">
           <p class="kicker">03 / Agent 接入</p>
           <h2>配置一次，Agent 自己加入进来。</h2>
-          <p class="lead">MCP 解决「能写」，提示词解决「会想起写」。设置页给一段通用接入提示词，丢给任意能执行本机命令或支持 MCP 的桌面 Agent，它会自己注册、配 MCP、把规则写进长期记忆。</p>
+          <p class="lead">一段提示词即可接入：发给能执行本机命令或支持 MCP 的桌面 Agent，它会自动注册、配置 MCP，并把规则写入长期记忆。</p>
         </div>
-        <div class="agent-grid">
-          <ol class="steps reveal">
-            <li class="step">
-              <span class="step-no">01</span>
-              <div>
-                <h3>复制</h3>
-                <p>打开西窗 → 设置… → Agent 接入 → 填署名 → 复制接入提示词。也可只复制一条命令：<code>dk connect --agent @你的名字 --auto --write</code>。</p>
-              </div>
-            </li>
-            <li class="step">
-              <span class="step-no">02</span>
-              <div>
-                <h3>丢给 AI</h3>
-                <p>粘进任意可执行本机命令或支持 MCP 的桌面 Agent：Codex、GPT 桌面、Hermes 桌面、WorkBuddy、豆包工作、千问办公、Trae、Claude、Cursor、百度搭子、小浣熊等。</p>
-              </div>
-            </li>
-            <li class="step">
-              <span class="step-no">03</span>
-              <div>
-                <h3>它自己配好</h3>
-                <p>提示词让它执行 <code>dk connect --agent @自己 --auto --write</code>：自动探测客户端类型、注册署名、写入用户级长期记忆；小浣熊、千问办公、WorkBuddy、Cursor、Claude Code 的 MCP 配置会自动合并。</p>
-              </div>
-            </li>
-            <li class="step">
-              <span class="step-no">04</span>
-              <div>
-                <h3>看任务上桌</h3>
-                <p>对它说「明天上午 10 点检查西窗运行状态」，西窗卡片上出现 <code>@你的名字 · 明天 10:00</code>。原生定时可以并存：到点触发后按 <code>native_sync_prompt</code> 回写西窗状态。</p>
-              </div>
-            </li>
-          </ol>
 
-          <div class="reveal">
+        <ol class="agent-steps reveal">
+          <li class="agent-step">
+            <span class="step-no">01</span>
+            <h3>复制提示词</h3>
+            <p>打开 设置 → Agent 接入，填写署名并复制提示词。</p>
+          </li>
+          <li class="agent-step">
+            <span class="step-no">02</span>
+            <h3>发给桌面 Agent</h3>
+            <p>发给任意能执行本机命令或支持 MCP 的桌面 Agent。</p>
+          </li>
+          <li class="agent-step">
+            <span class="step-no">03</span>
+            <h3>它会自己配好</h3>
+            <p>自动识别客户端、注册署名、合并 MCP 配置并写入规则。</p>
+          </li>
+          <li class="agent-step">
+            <span class="step-no">04</span>
+            <h3>看任务上桌</h3>
+            <p>对它说「明天上午 10 点检查周报」，任务即带署名与时间上桌。</p>
+          </li>
+        </ol>
+
+        <div class="code-workbench reveal">
             <div class="code-card">
               <div class="code-tabs" role="tablist" aria-label="Agent 接入方式">
                 <button class="code-tab" id="tab-prompt" role="tab" aria-selected="true" aria-controls="panel-prompt" type="button">接入提示词</button>
@@ -273,7 +306,7 @@
 4. 到点：dk claim &lt;id&gt; --agent @你的名字；进度：dk progress；完成：dk done --agent @你的名字 --proof "&lt;产出文件&gt;"
 5. 西窗与原生定时可并存：原生只当提醒通道，把返回的 native_sync_prompt 作为提醒内容，到点照它回写西窗状态。</pre>
                 </div>
-                <p class="panel-note">完整提示词在 App 设置里会自动替换成你的署名。也可到 <a href="./connect.html">接入指南</a> 复制。</p>
+                <p class="panel-note">App 内会自动替换为你的署名，也可到 <a href="./connect.html">接入指南</a> 复制。</p>
               </div>
 
               <div class="code-panel" id="panel-mcp" role="tabpanel" aria-labelledby="tab-mcp" hidden>
@@ -288,7 +321,7 @@
   }
 }</pre>
                 </div>
-                <p class="panel-note"><code>dk mcp</code> 只走 stdio，不监听端口；共 17 个工具：<code>task_create</code>、<code>task_list</code>、<code>task_due</code>、<code>task_next</code>、<code>task_claim</code>、<code>task_progress</code>、<code>task_complete</code>、<code>task_fail</code>、<code>task_defer</code>、<code>task_accept</code>、<code>task_reject</code>、<code>task_block</code>、<code>task_answer</code>、<code>task_update</code>、<code>task_batch</code>、<code>agent_register</code>、<code>agent_list</code>。MCP 的 instructions 会按当前客户端自动注入署名与「带时间先建单」规则。</p>
+                <p class="panel-note"><code>dk mcp</code> 仅走 stdio，不监听端口；提供任务与 Agent 管理共 17 个工具，连接时自动注入署名与「带时间先建单」规则。</p>
               </div>
 
               <div class="code-panel" id="panel-cli" role="tabpanel" aria-labelledby="tab-cli" hidden>
@@ -306,67 +339,70 @@ dk claim &lt;id&gt; --agent @你的名字 --json
 dk progress &lt;id&gt; --agent @你的名字 --note "已整理初稿" --pct 60 --json
 dk done &lt;id&gt; --agent @你的名字 --proof /绝对路径/真实结果.md --json</pre>
                 </div>
-                <p class="panel-note">不配 MCP 也能用 CLI：任何能执行本机命令的 Agent 都行。也不装回廊也能用。</p>
+                <p class="panel-note">不配 MCP 也能用 CLI：任何能执行本机命令的 Agent 均可接入。</p>
               </div>
             </div>
-          </div>
         </div>
       </div>
     </section>
 
     <section class="section section-alt" id="install">
       <div class="wrap">
-        <div class="install-wrap">
-          <div class="section-head reveal">
-            <p class="kicker">04 / 安装与升级</p>
-            <h2>先预览，再安装。</h2>
-            <p class="lead">主要路径是从可信源码构建，不需要 Apple Developer Program 或完整 Xcode；本机使用 Command Line Tools、SwiftPM 与 ad-hoc 签名。</p>
-          </div>
+        <div class="section-head reveal">
+          <p class="kicker">04 / 安装与升级</p>
+          <h2>三步安装，先看后装。</h2>
+          <p class="lead">从可信源码构建，仅需 macOS、Command Line Tools 与 SwiftPM；ad-hoc 签名，无需付费开发者账号或完整 Xcode。</p>
+        </div>
 
-          <p class="install-lead reveal">开源仓库：<a href="https://github.com/Stellmera/Docket" target="_blank" rel="noopener">github.com/Stellmera/Docket</a>（v1.4.0，MIT）。克隆仓库后按下面三步从源码安装；不要使用来源不明的压缩包。</p>
+        <div class="install-meta reveal">
+          <span>开源仓库 <a href="https://github.com/Stellmera/Docket" target="_blank" rel="noopener">github.com/Stellmera/Docket</a></span>
+          <span>当前版本 v1.4.0 · MIT 协议</span>
+          <span>请勿使用来源不明的压缩包</span>
+        </div>
 
-          <div class="install-steps">
-            <div class="install-step reveal">
-              <h3>1. 预览安装计划</h3>
-              <p>在终端进入可信源码目录（<code>cd 你的西窗源码目录</code>），先看安装器打算做什么，不写盘：</p>
-              <div class="light-code">
-                <button class="copy-btn" type="button" data-copy>复制</button>
+        <div class="install-steps">
+          <div class="install-step reveal">
+            <h3>01 · 预览安装计划</h3>
+            <p>在源码目录先试运行，确认安装器将执行的操作；此步不写盘。</p>
+            <div class="light-code">
+              <button class="copy-btn" type="button" data-copy>复制</button>
 <pre>./scripts/install.sh --dry-run</pre>
-              </div>
             </div>
+          </div>
 
-            <div class="install-step reveal">
-              <h3>2. 确认后安装</h3>
-              <p>核对预览里的 App 路径、CLI 软链与构建配置，再执行安装。安装器会把 App 放进本机 Applications 目录，并在 <code>~/.local/bin/dk</code> 建立命令软链（以预览输出为准）：</p>
-              <div class="light-code">
-                <button class="copy-btn" type="button" data-copy>复制</button>
+          <div class="install-step reveal">
+            <h3>02 · 确认后安装</h3>
+            <p>核对预览中的 App 路径、CLI 软链与构建配置后安装：App 装入「应用程序」，并建立命令软链。</p>
+            <div class="light-code">
+              <button class="copy-btn" type="button" data-copy>复制</button>
 <pre>./scripts/install.sh</pre>
-              </div>
-            </div>
-
-            <div class="install-step reveal">
-              <h3>3. 可选：登录自启与到期巡检</h3>
-              <p>默认安装不写启动项。需要登录后自动启动 App，或要一份只读的到期巡检日志，再显式带上参数：</p>
-              <div class="light-code">
-                <button class="copy-btn" type="button" data-copy>复制</button>
-<pre>./scripts/install.sh --with-launchagent --with-tick</pre>
-              </div>
             </div>
           </div>
 
-          <div class="install-facts">
-            <div class="fact reveal"><b>数据默认在本机</b>任务库位于 <code>~/Library/Application Support/Docket/tasks.db</code>；卸载脚本默认保留任务数据库与日志，重要凭证请放在 App 包外并自行备份。</div>
-            <div class="fact reveal"><b>升级前先备份</b>升级同样先 <code>--dry-run</code> 再执行；脚本不自动备份数据库，重要任务数据与凭证请先自行备份。</div>
-            <div class="fact reveal"><b>不需要付费账号</b>源码构建 + ad-hoc 签名，不依赖付费 Apple Developer 账号；从网络下载的预编译包可能被 Gatekeeper 拦截，请按系统针对该 App 的提示处理。</div>
-            <div class="fact reveal"><b>到期如何被发现</b>卡片用颜色与相对时间标出到期任务，App 运行期间（含登录自启与唤醒后）对已到点且未提醒过的任务发本机系统通知；同时提供 <code>dk due --json</code> 供外部调度器轮询，可选 tick 只写只读巡检日志、不自动执行任务。</div>
+          <div class="install-step reveal">
+            <h3>03 · 可选：登录自启与巡检</h3>
+            <p>默认不写启动项；需要登录自启或生成到期巡检日志时再加参数。</p>
+            <div class="light-code">
+              <button class="copy-btn" type="button" data-copy>复制</button>
+<pre>./scripts/install.sh \
+  --with-launchagent --with-tick</pre>
+            </div>
           </div>
+        </div>
 
-          <div class="tip-card reveal">
-            <b>第一次使用建议：</b>打开 App 后，在输入区直接输入「明天下午3点 开会」。解析成功会带出到期时间；如果一句话里没有可识别的时间，会保留原文建一条无时间待办，不会吞掉你的输入；如果时间无效（如 2 月 30 日），会在输入区给出明确错误并保留原文。
-          </div>
+        <div class="install-facts">
+          <div class="fact reveal"><b>数据默认在本机</b>任务库位于 <code>~/Library/Application Support/Docket/tasks.db</code>；卸载默认保留数据库与日志，凭证请自行备份。</div>
+          <div class="fact reveal"><b>升级前先备份</b>升级同样先 <code>--dry-run</code>；脚本不自动备份，重要数据请先自行备份。</div>
+          <div class="fact reveal"><b>无需付费账号</b>源码构建 + ad-hoc 签名，不依赖付费开发者账号；预编译包可能被 Gatekeeper 拦截，按系统提示处理。</div>
+          <div class="fact reveal"><b>到期如何被发现</b>卡片以颜色与相对时间标出到期；App 运行期间发送系统通知，<code>dk due --json</code> 可供外部调度轮询。</div>
+        </div>
+
+        <div class="tip-card reveal">
+          <b>第一次使用：</b>在输入区输入「明天下午 3 点开会」。可识别的时间会自动带出到期时间；不可识别则保留原文，建为无时间待办。
+        </div>
 
           <details class="prompt-details reveal">
-            <summary>查看安装提示词全文（可复制给任意 Agent）</summary>
+            <summary>安装提示词全文（可复制给 Agent）</summary>
             <div class="prompt-code">
               <button class="copy-btn" type="button" data-copy-target="install-prompt-text">复制</button>
 <pre id="install-prompt-text">请帮我在本机 macOS 上安装并检查「西窗 Docket」桌面任务卡。
@@ -379,7 +415,6 @@ dk done &lt;id&gt; --agent @你的名字 --proof /绝对路径/真实结果.md -
 6. 全部完成后，告诉我 App 路径、CLI 路径、任务数据目录，以及如何用一句话创建第一条任务；若任一步失败，保留原始错误并停下询问我，不要删除数据库。</pre>
             </div>
           </details>
-        </div>
       </div>
     </section>
 
@@ -388,29 +423,29 @@ dk done &lt;id&gt; --agent @你的名字 --proof /绝对路径/真实结果.md -
         <div class="section-head reveal">
           <p class="kicker">05 / 与回廊的关系</p>
           <h2>回廊管协作，西窗管落到桌面。</h2>
-          <p class="lead">同属银海星遥 StellMera。回廊是本地多 Agent 协作房间；西窗是桌面任务卡。两者独立可用，也可以把任务关联到回廊线程，让进度和凭证回到协作记录里。</p>
+          <p class="lead">同属银海星遥 StellMera。回廊负责多 Agent 协作，西窗负责桌面任务卡；两者独立可用，也可关联同一线程。</p>
         </div>
         <div class="relation-grid">
           <article class="relation-card reveal">
             <h3>回廊 Colonnade</h3>
-            <p>多 Agent 房间协作：派单、对话、验收、交接。它回答「谁做什么、做到哪、谁来验收」。</p>
+            <p>多 Agent 协作房间：派单、对话、验收、交接。回答「谁做什么、做到哪、谁来验收」。</p>
             <ul>
               <li>房间、成员、任务卡与消息线程</li>
-              <li>适合 Agent 之间分工与人类验收</li>
+              <li>适合 Agent 分工与人工验收</li>
               <li>西窗任务可关联到 <code>colon:docket:&lt;thread&gt;</code></li>
             </ul>
           </article>
           <article class="relation-card reveal">
             <h3>西窗 Docket</h3>
-            <p>桌面任务卡：人随手记、Agent 领走、做完带真实凭证回来。它回答「什么时候做、现在到哪、凭什么算做完」。</p>
+            <p>桌面任务卡：人随手记、Agent 领走、做完带真实凭证回来。回答「什么时候做、到哪了、凭什么算完成」。</p>
             <ul>
-              <li>独立可用：不装回廊也能用 CLI 或 MCP</li>
+              <li>独立可用：CLI、MCP 均可接入</li>
               <li>数据默认本机 SQLite，无账号、无云同步</li>
-              <li>状态回写是尽力而为，本地任务库为准</li>
+              <li>状态以本地任务库为准</li>
             </ul>
           </article>
         </div>
-        <div class="relation-strip reveal">在回廊里决定「谁做什么」，在西窗里看见「什么时候做、做到哪、凭什么算做完」。两个界面，同一套任务闭环。</div>
+        <div class="relation-strip reveal">回廊决定「谁做什么」，西窗看见「什么时候做、到哪了、凭什么算完成」。两个界面，一套任务闭环。</div>
         <div class="relation-links reveal" aria-label="银海星遥子产品互链">
           <a href="https://stellmera.com/" target="_blank" rel="noopener">银海星遥 StellMera ↗</a>
           <a href="https://colonnade.stellmera.com/" target="_blank" rel="noopener">回廊 Colonnade 官网 ↗</a>
@@ -423,36 +458,36 @@ dk done &lt;id&gt; --agent @你的名字 --proof /绝对路径/真实结果.md -
       <div class="wrap">
         <div class="section-head reveal">
           <p class="kicker">06 / FAQ</p>
-          <h2>常见问题，先替你问完。</h2>
+          <h2>常见问题，一次说清。</h2>
         </div>
         <div class="faq-list">
           <details class="reveal">
-            <summary>西窗 Docket 是什么？和滴答清单 / Things 有什么区别？</summary>
-            <div class="answer"><p>它们记「人要做什么」，西窗记「哪个 AI 在做什么、做到哪、凭证在哪」。西窗是 Agent 的可视化协同清单，也是本机 Agent 任务总线：所有 AI 伙伴共用的统一入口、统一署名、统一进度与验收，不上云、不注册账号、任务只在本机。</p></div>
+            <summary>和市面常见清单工具有什么区别？</summary>
+            <div class="answer"><p>常见清单工具管「人要做什么」；西窗管「哪个 AI 在做什么、做到哪、凭证在哪」。它是本机 Agent 的协同清单与任务总线：统一入口、署名、进度与验收，不上云、不注册账号，数据只在本机。</p></div>
           </details>
           <details class="reveal">
             <summary>要不要注册账号？要联网吗？数据存在哪里？</summary>
-            <div class="answer"><p>不用注册，也不用联网。西窗本身不需要联网；你在 AI 里做的事要不要联网，由那个 AI 决定。任务数据默认存在本机的 <code>~/Library/Application Support/Docket/tasks.db</code>，没有云同步和遥测。重要数据请自行备份。</p></div>
+            <div class="answer"><p>不用注册，也不用联网——西窗本身不联网，AI 侧是否联网由该 AI 决定。任务数据存本机 <code>~/Library/Application Support/Docket/tasks.db</code>，无云同步与遥测；重要数据请自行备份。</p></div>
           </details>
           <details class="reveal">
             <summary>支持哪些 AI？怎么接入？</summary>
-            <div class="answer"><p>能调本机命令行的都能；只能填一个 URL 的客户端可走本机网关（后续版本）。支持的桌面 Agent：Codex、GPT 桌面、Hermes 桌面、WorkBuddy、豆包工作、千问办公、Trae、Claude、Cursor、百度搭子、小浣熊等。接入只要复制设置页的一段提示词丢给 AI，它会自己跑 <code>dk connect --agent @自己 --auto --write</code>；<a href="./connect.html">接入指南</a> 有完整步骤。</p></div>
+            <div class="answer"><p>任何能执行本机命令或支持 MCP 的桌面 Agent 均可接入，常见桌面客户端已适配。复制设置页提示词发给它，它会自动完成配置；详见 <a href="./connect.html">接入指南</a>。</p></div>
           </details>
           <details class="reveal">
             <summary>任务到点会提醒吗？原生定时能不能和西窗并存？</summary>
-            <div class="answer"><p>会：App 运行期间（含登录自启、睡眠唤醒后的下一轮刷新）检测到已到期且未提醒过的任务，会发本机系统通知；<code>dk due --json</code> 供外部调度器轮询。原生定时可以并存——西窗是主记录，原生只当提醒通道；建单返回的 <code>native_sync_prompt</code> 写明到点做完后怎么回写西窗状态。</p></div>
+            <div class="answer"><p>会。App 运行期间，到期且未提醒过的任务会发系统通知；<code>dk due --json</code> 供外部调度轮询。原生定时可并存：西窗为主记录，原生只作提醒通道，按返回的 <code>native_sync_prompt</code> 回写状态。</p></div>
           </details>
           <details class="reveal">
             <summary>Agent 怎么保证「会想起」把任务写进西窗？</summary>
-            <div class="answer"><p>两条通道：提示词（<code>dk connect --auto --write</code>）把「带时间的事先在西窗建单」写进用户级长期记忆/技能；MCP 服务端在每次连接时把署名与规则注入 instructions 与工具描述。两层一起，新会话不用重复交代。</p></div>
+            <div class="answer"><p>两层保障：接入提示词把「带时间的事先在西窗建单」写入用户级长期记忆；MCP 每次连接自动注入署名与规则。新会话无需重复交代。</p></div>
           </details>
           <details class="reveal">
             <summary>安装需要付费的 Apple 开发者账号吗？</summary>
-            <div class="answer"><p>不需要。路线是源码构建 + ad-hoc 签名，不依赖付费 Apple Developer Program，也不做 Apple 公证。从网络下载的预编译包可能被 Gatekeeper 拦截；请在确认来源可信后，按系统针对该 App 的提示放行，不要全局关闭 Gatekeeper。</p></div>
+            <div class="answer"><p>不需要。源码构建 + ad-hoc 签名，不依赖付费开发者账号，也不做公证。预编译包可能被 Gatekeeper 拦截；确认来源可信后，按系统针对该 App 的提示放行，请勿全局关闭 Gatekeeper。</p></div>
           </details>
           <details class="reveal">
             <summary>卸载会删掉我的任务吗？</summary>
-            <div class="answer"><p>卸载脚本默认保留任务数据库与日志；存放在 App 包外的凭证文件不由脚本清理。升级或卸载前请自行备份。</p></div>
+            <div class="answer"><p>卸载脚本默认保留任务数据库与日志；App 包外的凭证文件需自行备份。</p></div>
           </details>
         </div>
       </div>
@@ -467,7 +502,7 @@ dk done &lt;id&gt; --agent @你的名字 --proof /绝对路径/真实结果.md -
             <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 64 64"><rect width="64" height="64" rx="18" fill="#FFFFFF"/><path d="M17.9 17.4 L46.1 20.7 L46.1 43.3 L17.9 46.6 Z M22.4 22.0 L41.6 25.3 L41.6 38.7 L22.4 42.0 Z" fill="#0B7A63" fill-rule="evenodd"/><path d="M30.2 22.2 L33.8 22.9 L33.8 41.1 L30.2 41.7 Z" fill="#0B7A63"/><rect x="21.14" y="30.17" width="21.72" height="3.66" fill="#0B7A63"/></svg></span>
             西窗 <small>DOCKET</small>
           </a>
-          <p class="small" style="margin-top:14px;max-width:22em">Agent 的可视化协同清单：谁在办、办到哪、卡在哪——一张桌面清单看清所有 AI。</p>
+          <p class="small" style="margin-top:14px;max-width:22em">Agent 的可视化协同清单：谁在办、办到哪、卡在哪，一屏看清。</p>
           <p class="tiny" style="margin-top:16px">以 MIT 协议开源</p>
         </div>
         <div class="footer-col">

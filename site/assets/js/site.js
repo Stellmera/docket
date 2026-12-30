@@ -122,6 +122,65 @@
     });
   });
 
+  // 首屏叠放交互：指针视差与卡片聚焦
+  var heroStage = document.querySelector('.hero-stage');
+  if (heroStage) {
+    var heroReduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var heroSlots = Array.prototype.slice.call(heroStage.querySelectorAll('.stack-slot'));
+    if (!heroReduce) {
+      heroStage.addEventListener('pointermove', function (e) {
+        if (e.pointerType === 'touch') return;
+        var r = heroStage.getBoundingClientRect();
+        var x = Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width - 0.5) * 2));
+        var y = Math.max(-1, Math.min(1, ((e.clientY - r.top) / r.height - 0.5) * 2));
+        heroStage.style.setProperty('--mx', x.toFixed(3));
+        heroStage.style.setProperty('--my', y.toFixed(3));
+      });
+      heroStage.addEventListener('pointerleave', function () {
+        heroStage.style.setProperty('--mx', '0');
+        heroStage.style.setProperty('--my', '0');
+      });
+    }
+    var clearLifted = function (except) {
+      heroSlots.forEach(function (s) { if (s !== except) s.classList.remove('is-lifted'); });
+    };
+    heroSlots.forEach(function (slot) {
+      slot.setAttribute('tabindex', '0');
+      slot.addEventListener('pointerenter', function (e) {
+        if (e.pointerType === 'touch') return;
+        clearLifted(slot);
+        heroStage.classList.add('has-hot');
+      });
+      slot.addEventListener('pointerleave', function (e) {
+        if (e.pointerType === 'touch') return;
+        heroStage.classList.remove('has-hot');
+      });
+      slot.addEventListener('click', function () {
+        var canHover = window.matchMedia && window.matchMedia('(hover: hover)').matches;
+        if (canHover) return;
+        var on = slot.classList.contains('is-lifted');
+        clearLifted();
+        heroStage.classList.remove('has-hot');
+        if (!on) {
+          slot.classList.add('is-lifted');
+          heroStage.classList.add('has-hot');
+        }
+      });
+      slot.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          clearLifted(slot);
+          slot.classList.toggle('is-lifted');
+          heroStage.classList.toggle('has-hot', slot.classList.contains('is-lifted'));
+        }
+        if (e.key === 'Escape') {
+          slot.classList.remove('is-lifted');
+          heroStage.classList.remove('has-hot');
+        }
+      });
+    });
+  }
+
   // 滚动显现
   var reveals = document.querySelectorAll('.reveal');
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
