@@ -10,7 +10,7 @@
   <link rel="canonical" href="__SITE__/">
   <link rel="icon" type="image/svg+xml" href="./assets/brand/favicon.svg">
   <link rel="apple-touch-icon" href="./assets/brand/appicon-1024.png">
-  <link rel="stylesheet" href="./assets/css/site.css?v=20261230b">
+  <link rel="stylesheet" href="./assets/css/site.css?v=20261230c">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="西窗 Docket">
   <meta property="og:title" content="西窗Docket｜Agent 的可视化协同清单">
@@ -350,8 +350,8 @@ dk done &lt;id&gt; --agent @你的名字 --proof /绝对路径/真实结果.md -
       <div class="wrap">
         <div class="section-head reveal">
           <p class="kicker">04 / 安装与升级</p>
-          <h2>三步安装，先看后装。</h2>
-          <p class="lead">从可信源码构建，仅需 macOS、Command Line Tools 与 SwiftPM；ad-hoc 签名，无需付费开发者账号或完整 Xcode。</p>
+          <h2>复制一段话，自动装好。</h2>
+          <p class="lead">两种方式任选：把提示词发给桌面 Agent 自动安装，或从 GitHub 源码手动安装。</p>
         </div>
 
         <div class="install-meta reveal">
@@ -360,34 +360,72 @@ dk done &lt;id&gt; --agent @你的名字 --proof /绝对路径/真实结果.md -
           <span>请勿使用来源不明的压缩包</span>
         </div>
 
-        <div class="install-steps">
-          <div class="install-step reveal">
-            <h3>01 · 预览安装计划</h3>
-            <p>在源码目录先试运行，确认安装器将执行的操作；此步不写盘。</p>
-            <div class="light-code">
-              <button class="copy-btn" type="button" data-copy>复制</button>
-<pre>./scripts/install.sh --dry-run</pre>
+        <div class="install-methods">
+          <article class="install-method install-method-primary reveal">
+            <div class="method-head">
+              <span class="method-tag">方法一 · 推荐</span>
+              <span class="method-ease">简单易上手</span>
             </div>
-          </div>
-
-          <div class="install-step reveal">
-            <h3>02 · 确认后安装</h3>
-            <p>核对预览中的 App 路径、CLI 软链与构建配置后安装：App 装入「应用程序」，并建立命令软链。</p>
-            <div class="light-code">
-              <button class="copy-btn" type="button" data-copy>复制</button>
-<pre>./scripts/install.sh</pre>
+            <h3>复制提示词，自动安装</h3>
+            <p>把下面这段提示词发给能执行本机命令或支持 MCP 的桌面 Agent。它会检查环境、从 GitHub 获取源码、预览安装计划，确认后完成安装并验证。</p>
+            <div class="method-action-row">
+              <button class="btn btn-primary method-copy-btn" type="button" data-copy-target="install-prompt-text">复制安装提示词</button>
+              <span class="method-tip">粘贴给 Agent 即可，遇到确认会先问你</span>
             </div>
-          </div>
+            <details class="prompt-details method-prompt">
+              <summary>查看提示词全文</summary>
+              <div class="prompt-code">
+                <button class="copy-btn" type="button" data-copy-target="install-prompt-text">复制</button>
+<pre id="install-prompt-text">请帮我在本机 macOS 上安装并检查「西窗 Docket」桌面任务卡。
 
-          <div class="install-step reveal">
-            <h3>03 · 可选：登录自启与巡检</h3>
-            <p>默认不写启动项；需要登录自启或生成到期巡检日志时再加参数。</p>
+1. 先确认当前系统是 macOS，并检查是否已有 Xcode Command Line Tools（xcode-select -p）与 Swift（swift --version）；把检查结果告诉我。缺少依赖时，先说明缺什么，并征得我同意后再按系统流程安装，不要静默安装，也不要关闭 Gatekeeper 或修改全局安全设置。
+2. 如果本机还没有源码，先告诉我你想放仓库的目录，再帮我克隆 https://github.com/Stellmera/Docket （只从这个公开仓库获取；不要从来源不明的地址下载）；已有源码目录就直接用。先阅读 README 与 docs/README.md，确认安装脚本只做预期操作。
+3. 在源码目录先运行 ./scripts/install.sh --dry-run，把计划打印给我确认；我确认后再运行 ./scripts/install.sh。
+4. 安装完成后，检查安装器输出的 App 路径与 CLI 路径，并运行 dk list --json（若 PATH 中没有 dk，就用 ~/.local/bin/dk）确认 CLI 可用；不要删除或直接修改我已有的任务数据库。
+5. 需要登录自启或到期只读巡检时，再问我是否加 --with-launchagent / --with-tick，默认不启用。
+6. 全部完成后，告诉我 App 路径、CLI 路径、任务数据目录，以及如何用一句话创建第一条任务；若任一步失败，保留原始错误并停下询问我，不要删除数据库。</pre>
+              </div>
+            </details>
+          </article>
+
+          <article class="install-method reveal">
+            <div class="method-head">
+              <span class="method-tag method-tag-muted">方法二</span>
+              <span class="method-ease">适合开发者</span>
+            </div>
+            <h3>从 GitHub 自行安装</h3>
+            <p>在终端克隆公开仓库并运行安装脚本：先预览安装计划，确认无误再安装。</p>
             <div class="light-code">
               <button class="copy-btn" type="button" data-copy>复制</button>
+<pre>git clone https://github.com/Stellmera/Docket.git
+cd Docket
+./scripts/install.sh --dry-run
+./scripts/install.sh</pre>
+            </div>
+            <p class="method-foot">需要 macOS、Command Line Tools 与 SwiftPM；ad-hoc 签名，无需付费开发者账号。</p>
+            <details class="prompt-details method-details">
+              <summary>手动步骤与可选参数</summary>
+              <div class="method-steps">
+                <div class="method-step">
+                  <h4>01 · 预览安装计划</h4>
+                  <p>先试运行，确认安装器将执行的操作；此步不写盘。</p>
+                </div>
+                <div class="method-step">
+                  <h4>02 · 确认后安装</h4>
+                  <p>核对 App 路径、CLI 软链与构建配置后，再执行安装。</p>
+                </div>
+                <div class="method-step">
+                  <h4>03 · 可选：登录自启与到期巡检</h4>
+                  <p>默认不写启动项；需要时再加参数：</p>
+                  <div class="light-code">
+                    <button class="copy-btn" type="button" data-copy>复制</button>
 <pre>./scripts/install.sh \
   --with-launchagent --with-tick</pre>
-            </div>
-          </div>
+                  </div>
+                </div>
+              </div>
+            </details>
+          </article>
         </div>
 
         <div class="install-facts">
@@ -401,20 +439,6 @@ dk done &lt;id&gt; --agent @你的名字 --proof /绝对路径/真实结果.md -
           <b>第一次使用：</b>在输入区输入「明天下午 3 点开会」。可识别的时间会自动带出到期时间；不可识别则保留原文，建为无时间待办。
         </div>
 
-          <details class="prompt-details reveal">
-            <summary>安装提示词全文（可复制给 Agent）</summary>
-            <div class="prompt-code">
-              <button class="copy-btn" type="button" data-copy-target="install-prompt-text">复制</button>
-<pre id="install-prompt-text">请帮我在本机 macOS 上安装并检查「西窗 Docket」桌面任务卡。
-
-1. 先确认当前系统是 macOS，并检查是否已有 Xcode Command Line Tools（xcode-select -p）与 Swift（swift --version）；把检查结果告诉我。缺少依赖时，先说明缺什么，并征得我同意后再按系统流程安装，不要静默安装，也不要关闭 Gatekeeper 或修改全局安全设置。
-2. 如果本机还没有源码，先告诉我你想放仓库的目录，再帮我克隆 https://github.com/Stellmera/Docket （只从这个公开仓库获取；不要从来源不明的地址下载）；已有源码目录就直接用。先阅读 README 与 docs/README.md，确认安装脚本只做预期操作。
-3. 在源码目录先运行 ./scripts/install.sh --dry-run，把计划打印给我确认；我确认后再运行 ./scripts/install.sh。
-4. 安装完成后，检查安装器输出的 App 路径与 CLI 路径，并运行 dk list --json（若 PATH 中没有 dk，就用 ~/.local/bin/dk）确认 CLI 可用；不要删除或直接修改我已有的任务数据库。
-5. 需要登录自启或到期只读巡检时，再问我是否加 --with-launchagent / --with-tick，默认不启用。
-6. 全部完成后，告诉我 App 路径、CLI 路径、任务数据目录，以及如何用一句话创建第一条任务；若任一步失败，保留原始错误并停下询问我，不要删除数据库。</pre>
-            </div>
-          </details>
       </div>
     </section>
 
@@ -463,7 +487,7 @@ dk done &lt;id&gt; --agent @你的名字 --proof /绝对路径/真实结果.md -
         <div class="faq-list">
           <details class="reveal">
             <summary>和市面常见清单工具有什么区别？</summary>
-            <div class="answer"><p>常见清单工具管「人要做什么」；西窗管「哪个 AI 在做什么、做到哪、凭证在哪」。它是本机 Agent 的协同清单与任务总线：统一入口、署名、进度与验收，不上云、不注册账号，数据只在本机。</p></div>
+            <div class="answer"><p>常见清单工具管「人要做什么」；西窗管「哪个 AI 在做什么、做到哪、凭证在哪」。它是本机 Agent 的协同清单与任务总线：统一入口、署名、进度与验收，不上云、不注册账号，数据只在本机。顺手一并解决了「人要做什么」，而且永久免费开源，没有广告，不联网传输信息。</p></div>
           </details>
           <details class="reveal">
             <summary>要不要注册账号？要联网吗？数据存在哪里？</summary>
