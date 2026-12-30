@@ -71,6 +71,11 @@ final class PillSegmentedControl: NSView {
         layer?.backgroundColor = DocketTheme.cg(DocketTheme.surfaceInset, appearance: effectiveAppearance)
     }
 
+    /// 主题切换后刷新整组选项配色。
+    func refreshTheme() {
+        buttons.forEach { $0.refreshTheme() }
+    }
+
     /// 外部同步选中项（不触发回调）。
     func select(_ index: Int) {
         guard index >= 0, index < buttons.count, index != selectedIndex else { return }
@@ -126,14 +131,24 @@ private final class PillOptionButton: PressFeedbackButton {
 
     override func updateLayer() {
         layer?.cornerRadius = 6
-        let fill: NSColor = isSelectedPill ? DocketTheme.brandSoft : .clear
+        let fill: NSColor
+        if isSelectedPill {
+            fill = DocketTheme.usesBrightGlassSelection ? DocketTheme.glassSelectionFill : DocketTheme.brandSoft
+        } else {
+            fill = .clear
+        }
         layer?.backgroundColor = DocketTheme.cg(fill, appearance: effectiveAppearance)
+    }
+
+    /// 主题切换后刷新选中态配色（玻璃与深色共用 darkAqua，不会自动触发外观回调）。
+    func refreshTheme() {
+        refreshAppearance()
     }
 
     private func refreshAppearance() {
         let color: NSColor
         if isSelectedPill {
-            color = DocketTheme.brandOnSoft
+            color = DocketTheme.usesBrightGlassSelection ? DocketTheme.glassSelectionText : DocketTheme.brandOnSoft
         } else if hovering && isEnabled {
             color = DocketTheme.textPrimary
         } else {

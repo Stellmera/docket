@@ -415,6 +415,8 @@ final class CardViewController: NSViewController, NSTextFieldDelegate {
         }
         composerBox.refreshAppearance()
         toastView.refreshAppearance()
+        themeControl?.refreshTheme()
+        sortControl?.refreshTheme()
     }
 
     private func selectTheme(at index: Int) {

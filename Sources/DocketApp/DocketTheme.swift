@@ -49,6 +49,14 @@ enum DocketTheme {
     static let brandSoft = dynamic(light: 0xEAF5F1, dark: 0x0B7A63, darkAlpha: 0.22)
     /// 柔底上的品牌文字：浅色比 brand 再深半档（`#0A6B56`），在柔底上实测 5.48:1；深色同 brand。
     static let brandOnSoft = dynamic(light: 0x0A6B56, dark: 0x5FD3B8)
+    /// 玻璃主题下的选中控件：用高明度玉白胶囊 + 深玉青文字，让选中态在通透玻璃上提亮而不是发沉。
+    static let glassSelectionFill = solid(0xEAFBF5, alpha: 0.82)
+    static let glassSelectionText = solid(0x0A5B4A)
+    /// 当前是否为玻璃主题（决定选中控件是否走高明度方案）。
+    static var usesBrightGlassSelection: Bool {
+        let raw = UserDefaults.standard.string(forKey: CardTheme.storageKey) ?? CardTheme.glass.rawValue
+        return CardTheme(rawValue: raw) == .glass
+    }
 
     /// P0 紧急 / 超时红。
     static let p0 = dynamic(light: 0xC62F35, dark: 0xFF6B6F)
