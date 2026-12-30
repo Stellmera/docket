@@ -139,6 +139,9 @@ final class CardViewController: NSViewController, NSTextFieldDelegate {
     private var liquidGlassView: NSView?
     /// 原生玻璃上的高光/亮边层（仅 macOS 26+ 玻璃主题显示）。
     private let glassSheenView = GlassSheenView()
+    /// 激活/失焦时的整窗明暗罩层：激活压深、移出提亮（与原生默认相反）。
+    private let glassStateWash = NSView()
+    private var keyWindowObservers: [NSObjectProtocol] = []
     private let brandMarkView = BrandMarkView()
     private let composerBox = RoundedFieldView()
     private let subtitleLabel = NSTextField(labelWithString: "")
@@ -215,6 +218,11 @@ final class CardViewController: NSViewController, NSTextFieldDelegate {
         glassOverlay.isHidden = true
         container.addSubview(glassOverlay)
 
+        glassStateWash.translatesAutoresizingMaskIntoConstraints = false
+        glassStateWash.wantsLayer = true
+        glassStateWash.isHidden = true
+        container.addSubview(glassStateWash)
+
         glassSheenView.translatesAutoresizingMaskIntoConstraints = false
         glassSheenView.cornerRadius = DocketTheme.cardRadius
         glassSheenView.isHidden = true
@@ -229,6 +237,10 @@ final class CardViewController: NSViewController, NSTextFieldDelegate {
             glassOverlay.bottomAnchor.constraint(equalTo: container.bottomAnchor),
             glassOverlay.leadingAnchor.constraint(equalTo: container.leadingAnchor),
             glassOverlay.trailingAnchor.constraint(equalTo: container.trailingAnchor),
+            glassStateWash.topAnchor.constraint(equalTo: container.topAnchor),
+            glassStateWash.bottomAnchor.constraint(equalTo: container.bottomAnchor),
+            glassStateWash.leadingAnchor.constraint(equalTo: container.leadingAnchor),
+            glassStateWash.trailingAnchor.constraint(equalTo: container.trailingAnchor),
             glassSheenView.topAnchor.constraint(equalTo: container.topAnchor),
             glassSheenView.bottomAnchor.constraint(equalTo: container.bottomAnchor),
             glassSheenView.leadingAnchor.constraint(equalTo: container.leadingAnchor),
@@ -354,6 +366,7 @@ final class CardViewController: NSViewController, NSTextFieldDelegate {
         refreshTimer?.invalidate()
         webhookTimer?.invalidate()
         toastWorkItem?.cancel()
+        keyWindowObservers.forEach { NotificationCenter.default.removeObserver($0) }
         NotificationCenter.default.removeObserver(self)
     }
 
@@ -363,6 +376,34 @@ final class CardViewController: NSViewController, NSTextFieldDelegate {
         applyLockState()
         // 让详情面板感知主窗口移动/缩放，避免独立浮层脱离锚点。
         detailController.attachHostWindow(view.window)
+        observeKeyWindow()
+        refreshGlassStateWash()
+    }
+
+    private func observeKeyWindow() {
+        keyWindowObservers.forEach { NotificationCenter.default.removeObserver($0) }
+        keyWindowObservers.removeAll()
+        guard let window = view.window else { return }
+        let nc = NotificationCenter.default
+        keyWindowObservers.append(nc.addObserver(forName: NSWindow.didBecomeKeyNotification, object: window, queue: .main) { [weak self] _ in
+            self?.refreshGlassStateWash()
+        })
+        keyWindowObservers.append(nc.addObserver(forName: NSWindow.didResignKeyNotification, object: window, queue: .main) { [weak self] _ in
+            self?.refreshGlassStateWash()
+        })
+    }
+
+    private func refreshGlassStateWash() {
+        var isNativeGlass = false
+        if #available(macOS 26.0, *), theme == .glass, !DocketTheme.reduceTransparency,
+           liquidGlassView is NSGlassEffectView {
+            isNativeGlass = true
+        }
+        glassStateWash.isHidden = !isNativeGlass
+        guard isNativeGlass else { return }
+        let active = view.window?.isKeyWindow ?? false
+        let color = active ? DocketTheme.glassActiveWash : DocketTheme.glassInactiveWash
+        glassStateWash.layer?.backgroundColor = color.cgColor
     }
 
     // MARK: - Theme
@@ -417,6 +458,7 @@ final class CardViewController: NSViewController, NSTextFieldDelegate {
         toastView.refreshAppearance()
         themeControl?.refreshTheme()
         sortControl?.refreshTheme()
+        refreshGlassStateWash()
     }
 
     private func selectTheme(at index: Int) {

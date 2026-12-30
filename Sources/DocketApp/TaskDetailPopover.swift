@@ -65,6 +65,9 @@ private final class EditorCardView: NSView {
     private var liquidGlassView: NSView?
     /// 原生玻璃上的高光/亮边层。
     private let glassSheenView = GlassSheenView()
+    /// 激活/失焦整窗明暗罩层，与主卡片一致。
+    private let glassStateWash = NSView()
+    private var keyWindowObservers: [NSObjectProtocol] = []
 
     /// 玻璃主题：与主卡片一致（macOS 26+ 原生液态玻璃，旧系统回退 hudWindow + 墨青罩层）；浅色/深色用实色抬升面。
     var glassEnabled = false {
@@ -110,6 +113,11 @@ private final class EditorCardView: NSView {
         tintOverlay.wantsLayer = true
         addSubview(tintOverlay)
 
+        glassStateWash.translatesAutoresizingMaskIntoConstraints = false
+        glassStateWash.wantsLayer = true
+        glassStateWash.isHidden = true
+        addSubview(glassStateWash)
+
         glassSheenView.translatesAutoresizingMaskIntoConstraints = false
         glassSheenView.cornerRadius = DocketTheme.cardRadius
         glassSheenView.isHidden = true
@@ -124,6 +132,10 @@ private final class EditorCardView: NSView {
             tintOverlay.trailingAnchor.constraint(equalTo: trailingAnchor),
             tintOverlay.topAnchor.constraint(equalTo: topAnchor),
             tintOverlay.bottomAnchor.constraint(equalTo: bottomAnchor),
+            glassStateWash.leadingAnchor.constraint(equalTo: leadingAnchor),
+            glassStateWash.trailingAnchor.constraint(equalTo: trailingAnchor),
+            glassStateWash.topAnchor.constraint(equalTo: topAnchor),
+            glassStateWash.bottomAnchor.constraint(equalTo: bottomAnchor),
             glassSheenView.leadingAnchor.constraint(equalTo: leadingAnchor),
             glassSheenView.trailingAnchor.constraint(equalTo: trailingAnchor),
             glassSheenView.topAnchor.constraint(equalTo: topAnchor),
@@ -146,6 +158,38 @@ private final class EditorCardView: NSView {
         needsDisplay = true
     }
 
+    override func viewDidMoveToWindow() {
+        super.viewDidMoveToWindow()
+        keyWindowObservers.forEach { NotificationCenter.default.removeObserver($0) }
+        keyWindowObservers.removeAll()
+        guard let window else { return }
+        let nc = NotificationCenter.default
+        keyWindowObservers.append(nc.addObserver(forName: NSWindow.didBecomeKeyNotification, object: window, queue: .main) { [weak self] _ in
+            self?.refreshGlassStateWash()
+        })
+        keyWindowObservers.append(nc.addObserver(forName: NSWindow.didResignKeyNotification, object: window, queue: .main) { [weak self] _ in
+            self?.refreshGlassStateWash()
+        })
+        refreshGlassStateWash()
+    }
+
+    private func refreshGlassStateWash() {
+        var isNativeGlass = false
+        if #available(macOS 26.0, *), glassEnabled, !DocketTheme.reduceTransparency,
+           liquidGlassView is NSGlassEffectView {
+            isNativeGlass = true
+        }
+        glassStateWash.isHidden = !isNativeGlass
+        guard isNativeGlass else { return }
+        let active = window?.isKeyWindow ?? false
+        let color = active ? DocketTheme.glassActiveWash : DocketTheme.glassInactiveWash
+        glassStateWash.layer?.backgroundColor = color.cgColor
+    }
+
+    deinit {
+        keyWindowObservers.forEach { NotificationCenter.default.removeObserver($0) }
+    }
+
     override var wantsUpdateLayer: Bool { true }
     override func updateLayer() {
         layer?.cornerRadius = DocketTheme.cardRadius
@@ -153,6 +197,7 @@ private final class EditorCardView: NSView {
         let glass = glassEnabled && !DocketTheme.reduceTransparency
         liquidGlassView?.isHidden = true
         glassSheenView.isHidden = true
+        glassStateWash.isHidden = true
         if glass {
             if #available(macOS 26.0, *), let liquid = liquidGlassView as? NSGlassEffectView {
                 // 与主卡片一致：macOS 26+ 直接使用原生 Liquid Glass。
@@ -166,6 +211,7 @@ private final class EditorCardView: NSView {
                 layer?.backgroundColor = NSColor.clear.cgColor
                 layer?.borderWidth = 0
                 layer?.borderColor = NSColor.clear.cgColor
+                refreshGlassStateWash()
             } else {
                 // 旧系统回退：hudWindow 透后方 + 轻墨青罩层（0.30）+ 同款高光描边。
                 material.isHidden = false
