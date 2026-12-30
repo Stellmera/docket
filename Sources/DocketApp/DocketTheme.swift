@@ -53,9 +53,9 @@ enum DocketTheme {
     static let glassSelectionFill = solid(0x06463C, alpha: 0.40)
     static let glassSelectionHoverFill = solid(0x0B7A63, alpha: 0.14)
     static let glassSelectionText = solid(0x8EEBD8)
-    /// 玻璃窗口激活/移出时的整窗明暗罩层：激活（点击选中）压深，失焦移出提亮。
+    /// 玻璃窗口激活/移出时的整窗明暗：激活用压深罩层，失焦用明亮天蓝 tint 还原通透亮度（不叠白雾罩层）。
     static let glassActiveWash = solid(0x062A3A, alpha: 0.16)
-    static let glassInactiveWash = solid(0xEAF7FF, alpha: 0.16)
+    static let nativeGlassInactiveTint = solid(0x40CFFF, alpha: 0.17)
     /// 当前是否为玻璃主题（决定选中控件是否走深玉青方案）。
     static var usesGlassSelection: Bool {
         let raw = UserDefaults.standard.string(forKey: CardTheme.storageKey) ?? CardTheme.glass.rawValue

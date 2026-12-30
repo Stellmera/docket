@@ -179,11 +179,13 @@ private final class EditorCardView: NSView {
            liquidGlassView is NSGlassEffectView {
             isNativeGlass = true
         }
-        glassStateWash.isHidden = !isNativeGlass
-        guard isNativeGlass else { return }
         let active = window?.isKeyWindow ?? false
-        let color = active ? DocketTheme.glassActiveWash : DocketTheme.glassInactiveWash
-        glassStateWash.layer?.backgroundColor = color.cgColor
+        glassStateWash.isHidden = !isNativeGlass || !active
+        if isNativeGlass, #available(macOS 26.0, *), let glass = liquidGlassView as? NSGlassEffectView {
+            glass.tintColor = active ? DocketTheme.nativeGlassTint : DocketTheme.nativeGlassInactiveTint
+        }
+        guard isNativeGlass, active else { return }
+        glassStateWash.layer?.backgroundColor = DocketTheme.glassActiveWash.cgColor
     }
 
     deinit {
