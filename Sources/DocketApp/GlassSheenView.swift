@@ -1,18 +1,25 @@
 import AppKit
 import QuartzCore
 
-/// macOS 26+ 原生液态玻璃上的光泽层：顶部与左侧柔光带 + 一圈由亮到柔的折射亮边。
+/// macOS 26+ 原生液态玻璃上的镜面光泽层：
+/// - 左上角与底部的柔和受光（只在边缘，不洗白内容区）
+/// - 一圈冷白偏青的折射亮边：顶部和底部最亮，两侧中段收敛
 /// 只负责视觉，不接收事件；铺在玻璃之上、内容之下。
 final class GlassSheenView: NSView {
     var cornerRadius: CGFloat = 16 {
         didSet { needsLayout = true }
     }
 
+    private let cornerSheen = CAGradientLayer()
     private let topSheen = CAGradientLayer()
     private let leftSheen = CAGradientLayer()
-    private let rimGlow = CAShapeLayer()
-    private let rim = CAGradientLayer()
-    private let rimMask = CAShapeLayer()
+    private let bottomSheen = CAGradientLayer()
+    private let rimWide = CAGradientLayer()
+    private let rimThin = CAGradientLayer()
+    private let rimWideMask = CAShapeLayer()
+    private let rimThinMask = CAShapeLayer()
+
+    private let highlight = NSColor(srgbRed: 0.74, green: 0.96, blue: 1.0, alpha: 1)
 
     override init(frame frameRect: NSRect) {
         super.init(frame: frameRect)
@@ -28,53 +35,80 @@ final class GlassSheenView: NSView {
 
     override func hitTest(_ point: NSPoint) -> NSView? { nil }
 
+    private func makeRimLayer(alphaScale: CGFloat) -> CAGradientLayer {
+        let layer = CAGradientLayer()
+        // 顶部最亮，向两侧渐弱，底部再起一条亮边（对齐原生小组件的受光方式）。
+        let stops: [(CGFloat, CGFloat)] = [(0.0, 0.72), (0.14, 0.20), (0.58, 0.06), (1.0, 0.42)]
+        layer.colors = stops.map { highlight.withAlphaComponent($0.1 * alphaScale).cgColor }
+        layer.locations = stops.map { NSNumber(value: Double($0.0)) }
+        layer.startPoint = CGPoint(x: 0.5, y: 1)
+        layer.endPoint = CGPoint(x: 0.5, y: 0)
+        return layer
+    }
+
+    private func configureMask(_ mask: CAShapeLayer, lineWidth: CGFloat) {
+        mask.fillColor = NSColor.clear.cgColor
+        mask.strokeColor = NSColor.black.cgColor
+        mask.lineWidth = lineWidth
+    }
+
     private func setupLayers() {
-        // 顶部柔光带：只在边缘一带提亮，不把整块玻璃洗白。
-        topSheen.colors = [
-            NSColor.white.withAlphaComponent(0.20).cgColor,
-            NSColor.white.withAlphaComponent(0.05).cgColor,
-            NSColor.white.withAlphaComponent(0.0).cgColor,
+        // 左上角受光：柔和斜向高光，模拟原生玻璃对亮部的聚光。
+        cornerSheen.colors = [
+            highlight.withAlphaComponent(0.16).cgColor,
+            highlight.withAlphaComponent(0.04).cgColor,
+            highlight.withAlphaComponent(0.0).cgColor,
         ]
-        topSheen.locations = [0, 0.45, 1]
+        cornerSheen.locations = [0, 0.48, 1]
+        cornerSheen.startPoint = CGPoint(x: 0.05, y: 1.0)
+        cornerSheen.endPoint = CGPoint(x: 1.0, y: 0.0)
+        layer?.addSublayer(cornerSheen)
+
+        // 顶部一条很淡的均匀柔光。
+        topSheen.colors = [
+            highlight.withAlphaComponent(0.08).cgColor,
+            highlight.withAlphaComponent(0.0).cgColor,
+        ]
         topSheen.startPoint = CGPoint(x: 0.5, y: 1)
         topSheen.endPoint = CGPoint(x: 0.5, y: 0)
         layer?.addSublayer(topSheen)
 
-        // 左侧柔光带：与顶部交汇出左上角的光泽，模拟原生玻璃受光。
+        // 左侧柔光。
         leftSheen.colors = [
-            NSColor.white.withAlphaComponent(0.14).cgColor,
-            NSColor.white.withAlphaComponent(0.0).cgColor,
+            highlight.withAlphaComponent(0.07).cgColor,
+            highlight.withAlphaComponent(0.0).cgColor,
         ]
-        leftSheen.locations = [0, 1]
         leftSheen.startPoint = CGPoint(x: 0, y: 0.5)
         leftSheen.endPoint = CGPoint(x: 1, y: 0.5)
         layer?.addSublayer(leftSheen)
 
-        // 亮边内侧的一圈柔和泛光，让金属/玻璃边缘更有光泽而不是硬描边。
-        rimGlow.fillColor = NSColor.clear.cgColor
-        rimGlow.strokeColor = NSColor.white.withAlphaComponent(0.34).cgColor
-        rimGlow.lineWidth = 2.2
-        rimGlow.shadowColor = NSColor.white.cgColor
-        rimGlow.shadowOpacity = 0.42
-        rimGlow.shadowRadius = 4.5
-        rimGlow.shadowOffset = .zero
-        layer?.addSublayer(rimGlow)
-
-        // 一圈高光描边：顶部最亮，向两侧和底部渐弱。
-        rim.colors = [
-            NSColor.white.withAlphaComponent(0.95).cgColor,
-            NSColor.white.withAlphaComponent(0.48).cgColor,
-            NSColor.white.withAlphaComponent(0.18).cgColor,
-            NSColor.white.withAlphaComponent(0.34).cgColor,
+        // 底部受光：原生电量卡片底缘有一层往上淡出的青色反光。
+        bottomSheen.colors = [
+            highlight.withAlphaComponent(0.10).cgColor,
+            highlight.withAlphaComponent(0.02).cgColor,
+            highlight.withAlphaComponent(0.0).cgColor,
         ]
-        rim.locations = [0, 0.12, 0.58, 1]
-        rim.startPoint = CGPoint(x: 0.5, y: 1)
-        rim.endPoint = CGPoint(x: 0.5, y: 0)
-        rimMask.fillColor = NSColor.clear.cgColor
-        rimMask.strokeColor = NSColor.black.cgColor
-        rimMask.lineWidth = 1.4
-        rim.mask = rimMask
-        layer?.addSublayer(rim)
+        bottomSheen.locations = [0, 0.42, 1]
+        bottomSheen.startPoint = CGPoint(x: 0.5, y: 0)
+        bottomSheen.endPoint = CGPoint(x: 0.5, y: 1)
+        layer?.addSublayer(bottomSheen)
+
+        // 宽而淡的内侧泛光 + 窄而亮的镜面线：避免一条硬白描边。
+        rimWide.colors = makeRimLayer(alphaScale: 0.50).colors
+        rimWide.locations = makeRimLayer(alphaScale: 0.50).locations
+        rimWide.startPoint = CGPoint(x: 0.5, y: 1)
+        rimWide.endPoint = CGPoint(x: 0.5, y: 0)
+        configureMask(rimWideMask, lineWidth: 7.0)
+        rimWide.mask = rimWideMask
+        layer?.addSublayer(rimWide)
+
+        rimThin.colors = makeRimLayer(alphaScale: 0.78).colors
+        rimThin.locations = makeRimLayer(alphaScale: 0.78).locations
+        rimThin.startPoint = CGPoint(x: 0.5, y: 1)
+        rimThin.endPoint = CGPoint(x: 0.5, y: 0)
+        configureMask(rimThinMask, lineWidth: 1.10)
+        rimThin.mask = rimThinMask
+        layer?.addSublayer(rimThin)
     }
 
     override func layout() {
@@ -83,22 +117,26 @@ final class GlassSheenView: NSView {
         CATransaction.setDisableActions(true)
         let w = bounds.width
         let h = bounds.height
-        let topBand = min(52, h * 0.16)
-        let leftBand = min(36, w * 0.10)
-        topSheen.frame = CGRect(x: 0, y: h - topBand, width: w, height: topBand)
-        leftSheen.frame = CGRect(x: 0, y: 0, width: leftBand, height: h)
-        rim.frame = bounds
-        rimMask.frame = bounds
-        let inset: CGFloat = 0.625
-        let ringRect = bounds.insetBy(dx: inset, dy: inset)
-        let radius = max(0, cornerRadius - inset)
-        let ringPath = CGPath(roundedRect: ringRect, cornerWidth: radius, cornerHeight: radius, transform: nil)
-        rimMask.path = ringPath
-        rimGlow.frame = bounds
-        let glowInset: CGFloat = 1.1
-        let glowRect = bounds.insetBy(dx: glowInset, dy: glowInset)
-        let glowRadius = max(0, cornerRadius - glowInset)
-        rimGlow.path = CGPath(roundedRect: glowRect, cornerWidth: glowRadius, cornerHeight: glowRadius, transform: nil)
+        let cornerW = min(w * 0.62, 220)
+        let cornerH = min(h * 0.30, 120)
+        cornerSheen.frame = CGRect(x: 0, y: h - cornerH, width: cornerW, height: cornerH)
+        topSheen.frame = CGRect(x: 0, y: h - min(42, h * 0.13), width: w, height: min(42, h * 0.13))
+        leftSheen.frame = CGRect(x: 0, y: 0, width: min(30, w * 0.085), height: h)
+        let bottomH = min(42, h * 0.13)
+        bottomSheen.frame = CGRect(x: 0, y: 0, width: w, height: bottomH)
+
+        rimWide.frame = bounds
+        rimWideMask.frame = bounds
+        rimThin.frame = bounds
+        rimThinMask.frame = bounds
+        let wideInset: CGFloat = 3.2
+        let wideRect = bounds.insetBy(dx: wideInset, dy: wideInset)
+        let wideRadius = max(0, cornerRadius - wideInset)
+        rimWideMask.path = CGPath(roundedRect: wideRect, cornerWidth: wideRadius, cornerHeight: wideRadius, transform: nil)
+        let thinInset: CGFloat = 0.58
+        let thinRect = bounds.insetBy(dx: thinInset, dy: thinInset)
+        let thinRadius = max(0, cornerRadius - thinInset)
+        rimThinMask.path = CGPath(roundedRect: thinRect, cornerWidth: thinRadius, cornerHeight: thinRadius, transform: nil)
         CATransaction.commit()
     }
 }

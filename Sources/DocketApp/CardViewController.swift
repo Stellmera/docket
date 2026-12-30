@@ -195,7 +195,7 @@ final class CardViewController: NSViewController, NSTextFieldDelegate {
             let glass = NSGlassEffectView()
             glass.translatesAutoresizingMaskIntoConstraints = false
             glass.cornerRadius = DocketTheme.cardRadius
-            glass.style = .regular
+            glass.style = .clear
             glass.tintColor = DocketTheme.nativeGlassTint
             if #available(macOS 27.0, *) { glass.effectIsInteractive = true }
             glass.isHidden = true
@@ -388,7 +388,7 @@ final class CardViewController: NSViewController, NSTextFieldDelegate {
                 glassOverlay.isHidden = true
                 glass.isHidden = false
                 glass.cornerRadius = DocketTheme.cardRadius
-                glass.style = .regular
+                glass.style = .clear
                 glass.tintColor = DocketTheme.nativeGlassTint
                 glassSheenView.isHidden = false
                 container.layer?.backgroundColor = NSColor.clear.cgColor

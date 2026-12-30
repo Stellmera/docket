@@ -92,7 +92,7 @@ private final class EditorCardView: NSView {
             let glass = NSGlassEffectView()
             glass.translatesAutoresizingMaskIntoConstraints = false
             glass.cornerRadius = DocketTheme.cardRadius
-            glass.style = .regular
+            glass.style = .clear
             glass.tintColor = DocketTheme.nativeGlassTint
             if #available(macOS 27.0, *) { glass.effectIsInteractive = true }
             glass.isHidden = true
@@ -160,7 +160,7 @@ private final class EditorCardView: NSView {
                 tintOverlay.isHidden = true
                 liquid.isHidden = false
                 liquid.cornerRadius = DocketTheme.cardRadius
-                liquid.style = .regular
+                liquid.style = .clear
                 liquid.tintColor = DocketTheme.nativeGlassTint
                 glassSheenView.isHidden = false
                 layer?.backgroundColor = NSColor.clear.cgColor
