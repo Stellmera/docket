@@ -133,7 +133,9 @@ private final class PillOptionButton: PressFeedbackButton {
         layer?.cornerRadius = 6
         let fill: NSColor
         if isSelectedPill {
-            fill = DocketTheme.usesBrightGlassSelection ? DocketTheme.glassSelectionFill : DocketTheme.brandSoft
+            fill = DocketTheme.usesGlassSelection ? DocketTheme.glassSelectionFill : DocketTheme.brandSoft
+        } else if hovering && isEnabled && DocketTheme.usesGlassSelection {
+            fill = DocketTheme.glassSelectionHoverFill
         } else {
             fill = .clear
         }
@@ -148,7 +150,7 @@ private final class PillOptionButton: PressFeedbackButton {
     private func refreshAppearance() {
         let color: NSColor
         if isSelectedPill {
-            color = DocketTheme.usesBrightGlassSelection ? DocketTheme.glassSelectionText : DocketTheme.brandOnSoft
+            color = DocketTheme.usesGlassSelection ? DocketTheme.glassSelectionText : DocketTheme.brandOnSoft
         } else if hovering && isEnabled {
             color = DocketTheme.textPrimary
         } else {
