@@ -137,6 +137,8 @@ final class CardViewController: NSViewController, NSTextFieldDelegate {
     private let glassOverlay = NSView()
     /// macOS 26+ 原生液态玻璃背景；低版本回退 effectView + glassOverlay。
     private var liquidGlassView: NSView?
+    /// 原生玻璃上的高光/亮边层（仅 macOS 26+ 玻璃主题显示）。
+    private let glassSheenView = GlassSheenView()
     private let brandMarkView = BrandMarkView()
     private let composerBox = RoundedFieldView()
     private let subtitleLabel = NSTextField(labelWithString: "")
@@ -213,6 +215,11 @@ final class CardViewController: NSViewController, NSTextFieldDelegate {
         glassOverlay.isHidden = true
         container.addSubview(glassOverlay)
 
+        glassSheenView.translatesAutoresizingMaskIntoConstraints = false
+        glassSheenView.cornerRadius = DocketTheme.cardRadius
+        glassSheenView.isHidden = true
+        container.addSubview(glassSheenView)
+
         NSLayoutConstraint.activate([
             effectView.topAnchor.constraint(equalTo: container.topAnchor),
             effectView.bottomAnchor.constraint(equalTo: container.bottomAnchor),
@@ -222,6 +229,10 @@ final class CardViewController: NSViewController, NSTextFieldDelegate {
             glassOverlay.bottomAnchor.constraint(equalTo: container.bottomAnchor),
             glassOverlay.leadingAnchor.constraint(equalTo: container.leadingAnchor),
             glassOverlay.trailingAnchor.constraint(equalTo: container.trailingAnchor),
+            glassSheenView.topAnchor.constraint(equalTo: container.topAnchor),
+            glassSheenView.bottomAnchor.constraint(equalTo: container.bottomAnchor),
+            glassSheenView.leadingAnchor.constraint(equalTo: container.leadingAnchor),
+            glassSheenView.trailingAnchor.constraint(equalTo: container.trailingAnchor),
         ])
         if let glass = liquidGlassView {
             NSLayoutConstraint.activate([
@@ -362,6 +373,7 @@ final class CardViewController: NSViewController, NSTextFieldDelegate {
         container.layer?.borderWidth = 1
 
         liquidGlassView?.isHidden = true
+        glassSheenView.isHidden = true
         switch theme {
         case .glass:
             if DocketTheme.reduceTransparency {
@@ -378,6 +390,7 @@ final class CardViewController: NSViewController, NSTextFieldDelegate {
                 glass.cornerRadius = DocketTheme.cardRadius
                 glass.style = .regular
                 glass.tintColor = DocketTheme.nativeGlassTint
+                glassSheenView.isHidden = false
                 container.layer?.backgroundColor = NSColor.clear.cgColor
                 container.layer?.borderWidth = 0
                 container.layer?.borderColor = NSColor.clear.cgColor

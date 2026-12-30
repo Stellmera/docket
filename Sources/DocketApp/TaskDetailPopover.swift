@@ -63,6 +63,8 @@ private final class EditorCardView: NSView {
     private let tintOverlay = NSView()
     /// macOS 26+ 原生液态玻璃背景；与主卡片同配方。
     private var liquidGlassView: NSView?
+    /// 原生玻璃上的高光/亮边层。
+    private let glassSheenView = GlassSheenView()
 
     /// 玻璃主题：与主卡片一致（macOS 26+ 原生液态玻璃，旧系统回退 hudWindow + 墨青罩层）；浅色/深色用实色抬升面。
     var glassEnabled = false {
@@ -108,6 +110,11 @@ private final class EditorCardView: NSView {
         tintOverlay.wantsLayer = true
         addSubview(tintOverlay)
 
+        glassSheenView.translatesAutoresizingMaskIntoConstraints = false
+        glassSheenView.cornerRadius = DocketTheme.cardRadius
+        glassSheenView.isHidden = true
+        addSubview(glassSheenView)
+
         NSLayoutConstraint.activate([
             material.leadingAnchor.constraint(equalTo: leadingAnchor),
             material.trailingAnchor.constraint(equalTo: trailingAnchor),
@@ -117,6 +124,10 @@ private final class EditorCardView: NSView {
             tintOverlay.trailingAnchor.constraint(equalTo: trailingAnchor),
             tintOverlay.topAnchor.constraint(equalTo: topAnchor),
             tintOverlay.bottomAnchor.constraint(equalTo: bottomAnchor),
+            glassSheenView.leadingAnchor.constraint(equalTo: leadingAnchor),
+            glassSheenView.trailingAnchor.constraint(equalTo: trailingAnchor),
+            glassSheenView.topAnchor.constraint(equalTo: topAnchor),
+            glassSheenView.bottomAnchor.constraint(equalTo: bottomAnchor),
         ])
         if let glass = liquidGlassView {
             NSLayoutConstraint.activate([
@@ -141,6 +152,7 @@ private final class EditorCardView: NSView {
         layer?.borderWidth = 1
         let glass = glassEnabled && !DocketTheme.reduceTransparency
         liquidGlassView?.isHidden = true
+        glassSheenView.isHidden = true
         if glass {
             if #available(macOS 26.0, *), let liquid = liquidGlassView as? NSGlassEffectView {
                 // 与主卡片一致：macOS 26+ 直接使用原生 Liquid Glass。
@@ -150,6 +162,7 @@ private final class EditorCardView: NSView {
                 liquid.cornerRadius = DocketTheme.cardRadius
                 liquid.style = .regular
                 liquid.tintColor = DocketTheme.nativeGlassTint
+                glassSheenView.isHidden = false
                 layer?.backgroundColor = NSColor.clear.cgColor
                 layer?.borderWidth = 0
                 layer?.borderColor = NSColor.clear.cgColor
