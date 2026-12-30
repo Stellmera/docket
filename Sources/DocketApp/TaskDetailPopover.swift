@@ -61,8 +61,10 @@ private final class EditorCardView: NSView {
     private var tracking: NSTrackingArea?
     private let material = NSVisualEffectView()
     private let tintOverlay = NSView()
+    /// macOS 26+ 原生液态玻璃背景；与主卡片同配方。
+    private var liquidGlassView: NSView?
 
-    /// 玻璃主题：与主卡片一致，用 hudWindow 材质 + 墨青罩层；浅色/深色用实色抬升面。
+    /// 玻璃主题：与主卡片一致（macOS 26+ 原生液态玻璃，旧系统回退 hudWindow + 墨青罩层）；浅色/深色用实色抬升面。
     var glassEnabled = false {
         didSet {
             needsDisplay = true
@@ -84,6 +86,18 @@ private final class EditorCardView: NSView {
         layer?.cornerCurve = .continuous
         layer?.masksToBounds = true
 
+        if #available(macOS 26.0, *) {
+            let glass = NSGlassEffectView()
+            glass.translatesAutoresizingMaskIntoConstraints = false
+            glass.cornerRadius = DocketTheme.cardRadius
+            glass.style = .regular
+            glass.tintColor = DocketTheme.nativeGlassTint
+            if #available(macOS 27.0, *) { glass.effectIsInteractive = true }
+            glass.isHidden = true
+            addSubview(glass)
+            liquidGlassView = glass
+        }
+
         material.translatesAutoresizingMaskIntoConstraints = false
         material.blendingMode = .behindWindow
         material.material = .hudWindow
@@ -104,6 +118,14 @@ private final class EditorCardView: NSView {
             tintOverlay.topAnchor.constraint(equalTo: topAnchor),
             tintOverlay.bottomAnchor.constraint(equalTo: bottomAnchor),
         ])
+        if let glass = liquidGlassView {
+            NSLayoutConstraint.activate([
+                glass.leadingAnchor.constraint(equalTo: leadingAnchor),
+                glass.trailingAnchor.constraint(equalTo: trailingAnchor),
+                glass.topAnchor.constraint(equalTo: topAnchor),
+                glass.bottomAnchor.constraint(equalTo: bottomAnchor),
+            ])
+        }
     }
 
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
@@ -118,17 +140,32 @@ private final class EditorCardView: NSView {
         layer?.cornerRadius = DocketTheme.cardRadius
         layer?.borderWidth = 1
         let glass = glassEnabled && !DocketTheme.reduceTransparency
+        liquidGlassView?.isHidden = true
         if glass {
-            // 与主卡片完全一致的玻璃配方：hudWindow 透后方 + 轻墨青罩层（0.30）+ 同款高光描边。
-            // 表单可读性由各字段内嵌底色（surfaceInset）与文本区底色分层保证，不靠加重整块 tint。
-            material.isHidden = false
-            tintOverlay.isHidden = false
-            tintOverlay.layer?.backgroundColor = DocketTheme.glassCardTint.cgColor
-            layer?.backgroundColor = NSColor.clear.cgColor
-            layer?.borderColor = DocketTheme.glassCardEdge.cgColor
+            if #available(macOS 26.0, *), let liquid = liquidGlassView as? NSGlassEffectView {
+                // 与主卡片一致：macOS 26+ 直接使用原生 Liquid Glass。
+                material.isHidden = true
+                tintOverlay.isHidden = true
+                liquid.isHidden = false
+                liquid.cornerRadius = DocketTheme.cardRadius
+                liquid.style = .regular
+                liquid.tintColor = DocketTheme.nativeGlassTint
+                layer?.backgroundColor = NSColor.clear.cgColor
+                layer?.borderWidth = 0
+                layer?.borderColor = NSColor.clear.cgColor
+            } else {
+                // 旧系统回退：hudWindow 透后方 + 轻墨青罩层（0.30）+ 同款高光描边。
+                material.isHidden = false
+                tintOverlay.isHidden = false
+                tintOverlay.layer?.backgroundColor = DocketTheme.glassCardTint.cgColor
+                layer?.backgroundColor = NSColor.clear.cgColor
+                layer?.borderWidth = 1
+                layer?.borderColor = DocketTheme.glassCardEdge.cgColor
+            }
         } else {
             material.isHidden = true
             tintOverlay.isHidden = true
+            layer?.borderWidth = 1
             layer?.backgroundColor = DocketTheme.cg(DocketTheme.surfaceRaised, appearance: effectiveAppearance)
             layer?.borderColor = DocketTheme.cg(DocketTheme.border, appearance: effectiveAppearance)
         }

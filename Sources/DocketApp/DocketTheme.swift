@@ -3,7 +3,7 @@ import QuartzCore
 
 /// 西窗 Docket 视觉令牌（唯一来源）。
 /// 规范：`docs/DESIGN.md` v1.0；品牌色与字标：`docs/brand.md` V1.0。
-/// 颜色角色随视图 appearance 自动切换浅色 / 深色；玻璃主题与深色同组（`.hudWindow` 暗底）。
+/// 颜色角色随视图 appearance 自动切换浅色 / 深色；玻璃主题与深色同组（文字走浅色，材质在 macOS 26+ 用原生玻璃）。
 enum DocketTheme {
 
     // MARK: - 颜色角色（§1.1）
@@ -18,6 +18,8 @@ enum DocketTheme {
     static let glassCardTint = solid(0x0A1F1B, alpha: 0.30)
     /// 主卡片玻璃边缘描边：原生玻璃边缘有一圈更明确的高光。
     static let glassCardEdge = solid(0xFFFFFF, alpha: 0.16)
+    /// macOS 26+ 原生液态玻璃的轻着色：只补足白字可读性，取壁纸同系的清透天蓝，避免旧墨青罩层压暗。
+    static let nativeGlassTint = solid(0x164A7A, alpha: 0.40)
     /// 悬浮面（Toast 等）。
     static let surfaceRaised = dynamic(light: 0xFFFFFF, dark: 0x142A25)
     /// 内嵌面（输入框、悬停行）。

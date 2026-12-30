@@ -135,6 +135,8 @@ final class CardViewController: NSViewController, NSTextFieldDelegate {
     private let container = NSView()
     private let effectView = NSVisualEffectView()
     private let glassOverlay = NSView()
+    /// macOS 26+ 原生液态玻璃背景；低版本回退 effectView + glassOverlay。
+    private var liquidGlassView: NSView?
     private let brandMarkView = BrandMarkView()
     private let composerBox = RoundedFieldView()
     private let subtitleLabel = NSTextField(labelWithString: "")
@@ -187,6 +189,18 @@ final class CardViewController: NSViewController, NSTextFieldDelegate {
         container.layer?.cornerCurve = .continuous
         container.layer?.masksToBounds = true
 
+        if #available(macOS 26.0, *) {
+            let glass = NSGlassEffectView()
+            glass.translatesAutoresizingMaskIntoConstraints = false
+            glass.cornerRadius = DocketTheme.cardRadius
+            glass.style = .regular
+            glass.tintColor = DocketTheme.nativeGlassTint
+            if #available(macOS 27.0, *) { glass.effectIsInteractive = true }
+            glass.isHidden = true
+            container.addSubview(glass)
+            liquidGlassView = glass
+        }
+
         effectView.translatesAutoresizingMaskIntoConstraints = false
         // 必须 behindWindow 才能实时模糊窗口后的桌面壁纸；withinWindow 在透明无边框窗口内无内容可模糊。
         effectView.blendingMode = .behindWindow
@@ -209,6 +223,14 @@ final class CardViewController: NSViewController, NSTextFieldDelegate {
             glassOverlay.leadingAnchor.constraint(equalTo: container.leadingAnchor),
             glassOverlay.trailingAnchor.constraint(equalTo: container.trailingAnchor),
         ])
+        if let glass = liquidGlassView {
+            NSLayoutConstraint.activate([
+                glass.topAnchor.constraint(equalTo: container.topAnchor),
+                glass.bottomAnchor.constraint(equalTo: container.bottomAnchor),
+                glass.leadingAnchor.constraint(equalTo: container.leadingAnchor),
+                glass.trailingAnchor.constraint(equalTo: container.trailingAnchor),
+            ])
+        }
 
         view = container
         applyTheme()
@@ -339,6 +361,7 @@ final class CardViewController: NSViewController, NSTextFieldDelegate {
         brandMarkView.isDarkStyle = theme != .light
         container.layer?.borderWidth = 1
 
+        liquidGlassView?.isHidden = true
         switch theme {
         case .glass:
             if DocketTheme.reduceTransparency {
@@ -347,6 +370,17 @@ final class CardViewController: NSViewController, NSTextFieldDelegate {
                 glassOverlay.isHidden = true
                 container.layer?.backgroundColor = DocketTheme.solid(0x0E211D).cgColor
                 container.layer?.borderColor = DocketTheme.solid(0xEAF5F1, alpha: 0.09).cgColor
+            } else if #available(macOS 26.0, *), let glass = liquidGlassView as? NSGlassEffectView {
+                // 原生 Liquid Glass：通透度与色泽由系统材质决定，不再叠墨青罩层与自绘描边。
+                effectView.isHidden = true
+                glassOverlay.isHidden = true
+                glass.isHidden = false
+                glass.cornerRadius = DocketTheme.cardRadius
+                glass.style = .regular
+                glass.tintColor = DocketTheme.nativeGlassTint
+                container.layer?.backgroundColor = NSColor.clear.cgColor
+                container.layer?.borderWidth = 0
+                container.layer?.borderColor = NSColor.clear.cgColor
             } else {
                 effectView.isHidden = false
                 effectView.material = .hudWindow
